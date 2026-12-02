@@ -1,0 +1,2758 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#1e40af" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <!-- SEGURANÇA: bloqueia plugins/objetos embutidos, troca de <base> e envio de formulários para outros sites -->
+  <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <title>Vital Life</title>
+  <style>
+    /* ===== CSS RESET & VARIABLES ===== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --primary: #1e40af;
+      --primary-hover: #1e3a8a;
+      --primary-fg: #fff;
+      --bg: #f8fafc;
+      --surface: #fff;
+      --border: #e2e8f0;
+      --muted: #f1f5f9;
+      --muted-fg: #64748b;
+      --fg: #0f172a;
+      --destructive: #dc2626;
+      --radius: 0.5rem;
+      --shadow: 0 1px 3px rgba(0,0,0,.06), 0 1px 2px rgba(0,0,0,.04);
+      --shadow-md: 0 4px 6px -1px rgba(0,0,0,.07), 0 2px 4px -1px rgba(0,0,0,.04);
+    }
+
+    body {
+      font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      font-size: 15px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* ===== UTILITIES ===== */
+    .hidden { display: none !important; }
+    .flex { display: flex; }
+    .flex-col { flex-direction: column; }
+    .items-center { align-items: center; }
+    .justify-between { justify-content: space-between; }
+    .justify-center { justify-content: center; }
+    .gap-1 { gap: 0.25rem; }
+    .gap-2 { gap: 0.5rem; }
+    .gap-3 { gap: 0.75rem; }
+    .gap-4 { gap: 1rem; }
+    .gap-6 { gap: 1.5rem; }
+    .w-full { width: 100%; }
+    .flex-1 { flex: 1; }
+    .text-center { text-align: center; }
+    .font-bold { font-weight: 700; }
+    .font-medium { font-weight: 500; }
+    .font-semibold { font-weight: 600; }
+    .text-sm { font-size: 0.875rem; }
+    .text-xs { font-size: 0.75rem; }
+    .text-lg { font-size: 1.125rem; }
+    .text-xl { font-size: 1.25rem; }
+    .text-2xl { font-size: 1.5rem; }
+    .text-3xl { font-size: 1.875rem; }
+    .text-4xl { font-size: 2.25rem; }
+    .text-muted { color: var(--muted-fg); }
+    .text-primary { color: var(--primary); }
+    .text-destructive { color: var(--destructive); }
+    .text-emerald { color: #059669; }
+    .text-red { color: #dc2626; }
+    .text-yellow { color: #d97706; }
+    .text-orange { color: #ea580c; }
+    .mt-1 { margin-top: 0.25rem; }
+    .mt-2 { margin-top: 0.5rem; }
+    .mt-4 { margin-top: 1rem; }
+    .mb-2 { margin-bottom: 0.5rem; }
+    .mb-3 { margin-bottom: 0.75rem; }
+    .p-3 { padding: 0.75rem; }
+    .p-4 { padding: 1rem; }
+    .p-6 { padding: 1.5rem; }
+    .px-4 { padding-left: 1rem; padding-right: 1rem; }
+    .py-2 { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+    .py-4 { padding-top: 1rem; padding-bottom: 1rem; }
+    .py-12 { padding-top: 3rem; padding-bottom: 3rem; }
+    .pt-4 { padding-top: 1rem; }
+    .pt-6 { padding-top: 1.5rem; }
+    .pb-2 { padding-bottom: 0.5rem; }
+    .space-y-1 > * + * { margin-top: 0.25rem; }
+    .space-y-2 > * + * { margin-top: 0.5rem; }
+    .space-y-3 > * + * { margin-top: 0.75rem; }
+    .space-y-4 > * + * { margin-top: 1rem; }
+    .space-y-6 > * + * { margin-top: 1.5rem; }
+    .opacity-50 { opacity: 0.5; }
+    .transition { transition: all 0.15s ease; }
+    .cursor-pointer { cursor: pointer; }
+    .overflow-hidden { overflow: hidden; }
+    .overflow-y-auto { overflow-y: auto; }
+    .max-h-96 { max-height: 24rem; }
+    .max-h-64 { max-height: 16rem; }
+    .shrink-0 { flex-shrink: 0; }
+    .line-clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .rotate-90 { transform: rotate(90deg); }
+    .scale-105 { transform: scale(1.05); }
+    .whitespace-pre-line { white-space: pre-line; }
+
+    /* ===== GRID ===== */
+    .grid { display: grid; gap: 1rem; }
+    .grid-2 { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+    .grid-3 { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+
+    /* ===== CARD ===== */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      transition: box-shadow 0.2s ease;
+    }
+    .card:hover {
+      box-shadow: var(--shadow-md);
+    }
+    .card-header { padding: 1.25rem 1.5rem 0.75rem; }
+    .card-title { font-size: 1rem; font-weight: 600; color: var(--fg); display: flex; align-items: center; gap: 0.5rem; letter-spacing: -0.01em; }
+    .card-desc { font-size: 0.875rem; color: var(--muted-fg); margin-top: 0.25rem; }
+    .card-content { padding: 0 1.5rem 1.5rem; }
+
+    /* ===== NAVBAR ===== */
+    .navbar {
+      position: sticky; top: 0; z-index: 50;
+      background: rgba(255,255,255,0.95);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      box-shadow: 0 1px 3px rgba(0,0,0,.04);
+    }
+    .navbar-inner {
+      max-width: 72rem; margin: 0 auto;
+      height: 4rem; padding: 0 1rem;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .brand { display: flex; align-items: center; gap: 0.5rem; cursor: pointer; text-decoration: none; }
+    .brand-name { font-size: 1.25rem; font-weight: 700; color: var(--primary); letter-spacing: -0.01em; }
+    .logo-svg { width: 2rem; height: 2rem; }
+    .nav-desktop { display: flex; align-items: center; gap: 0.25rem; }
+    .nav-mobile { display: none; border-top: 1px solid var(--border); background: #f8fafc; padding: 0.75rem 1rem; }
+    .nav-mobile.open { display: block; }
+    .nav-mobile .nav-btn { width: 100%; justify-content: flex-start; margin-bottom: 0.25rem; }
+
+    /* ===== BUTTONS ===== */
+    .btn {
+      display: inline-flex; align-items: center; gap: 0.375rem;
+      padding: 0.5rem 1rem; border-radius: var(--radius);
+      font-size: 0.875rem; font-weight: 500; cursor: pointer;
+      border: 1px solid transparent; transition: all 0.15s;
+      line-height: 1; white-space: nowrap;
+    }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-default { background: var(--primary); color: var(--primary-fg); font-weight: 600; }
+    .btn-default:hover:not(:disabled) { background: var(--primary-hover); box-shadow: 0 2px 4px rgba(30,64,175,.25); }
+    .btn-ghost { background: transparent; color: var(--fg); border-color: transparent; }
+    .btn-ghost:hover:not(:disabled) { background: var(--muted); }
+    .btn-outline { background: transparent; color: var(--fg); border-color: var(--border); }
+    .btn-outline:hover:not(:disabled) { background: var(--muted); }
+    .btn-destructive { background: transparent; color: var(--destructive); border-color: transparent; }
+    .btn-sm { padding: 0.375rem 0.75rem; font-size: 0.8125rem; }
+    .btn-icon { padding: 0.5rem; }
+    .hamburger { display: none; }
+
+    /* ===== INPUTS ===== */
+    .input-group { display: flex; flex-direction: column; gap: 0.375rem; }
+    label { font-size: 0.875rem; font-weight: 500; color: var(--fg); }
+    input[type="text"], input[type="email"], input[type="password"],
+    input[type="number"], input[type="date"], input[type="tel"] {
+      width: 100%; padding: 0.5rem 0.75rem;
+      border: 1px solid var(--border); border-radius: var(--radius);
+      font-size: 0.875rem; background: var(--surface); color: var(--fg);
+      outline: none; transition: border-color 0.15s;
+    }
+    input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37,99,235,0.1); }
+
+    /* ===== BADGE ===== */
+    .badge {
+      display: inline-flex; align-items: center;
+      padding: 0.2rem 0.625rem; border-radius: 9999px;
+      font-size: 0.75rem; font-weight: 500; border: 1px solid transparent;
+    }
+    .badge-default { background: var(--primary); color: #fff; }
+    .badge-secondary { background: var(--muted); color: var(--muted-fg); }
+    .badge-destructive { background: #fee2e2; color: #dc2626; }
+    .badge-emerald { background: #d1fae5; color: #059669; }
+    .badge-yellow { background: #fef3c7; color: #d97706; }
+    .badge-orange { background: #ffedd5; color: #ea580c; }
+    .badge-red { background: #fee2e2; color: #dc2626; }
+    .badge-blue { background: #dbeafe; color: #2563eb; }
+    .badge-green { background: #dcfce7; color: #16a34a; }
+
+    /* ===== SEPARATOR ===== */
+    .separator { border: none; border-top: 1px solid var(--border); margin: 0.75rem 0; }
+
+    /* ===== CHECKBOX ===== */
+    .check-row { display: flex; align-items: center; gap: 0.5rem; cursor: pointer; }
+    input[type="checkbox"] { width: 1rem; height: 1rem; accent-color: var(--primary); cursor: pointer; }
+
+    /* ===== RADIO ===== */
+    .radio-row { display: flex; gap: 1.5rem; flex-wrap: wrap; }
+    .radio-item { display: flex; align-items: center; gap: 0.5rem; cursor: pointer; }
+    input[type="radio"] { accent-color: var(--primary); cursor: pointer; }
+
+    /* ===== PROGRESS BAR ===== */
+    .progress-track { height: 0.75rem; width: 100%; border-radius: 9999px; background: var(--muted); overflow: hidden; }
+    .progress-fill { height: 100%; border-radius: 9999px; transition: width 0.5s ease-out; }
+    .progress-blue { background: #3b82f6; }
+    .progress-indigo { background: #6366f1; }
+    .progress-green { background: #10b981; }
+
+    /* ===== IMC METER ===== */
+    .imc-track {
+      position: relative; height: 1rem; border-radius: 9999px; overflow: visible;
+      background: linear-gradient(to right, #fbbf24, #34d399 40%, #fb923c 70%, #ef4444);
+    }
+    .imc-marker {
+      position: absolute; top: -4px;
+      width: 1.5rem; height: 1.5rem; border-radius: 50%;
+      border: 2px solid white; box-shadow: 0 2px 4px rgba(0,0,0,.3);
+      transform: translateX(-50%); transition: left 0.5s ease-out;
+    }
+    .imc-labels { display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--muted-fg); margin-top: 0.5rem; }
+
+    /* ===== MOOD SELECTOR ===== */
+    .mood-btn {
+      display: inline-flex; align-items: center; gap: 0.375rem;
+      padding: 0.5rem 0.875rem; border-radius: 0.5rem; border: 2px solid #e5e7eb;
+      font-size: 0.875rem; font-weight: 500; cursor: pointer;
+      background: white; color: #6b7280; transition: all 0.15s;
+    }
+    .mood-btn:hover { background: #f9fafb; }
+    .mood-btn.selected { border-color: currentColor; transform: scale(1.05); box-shadow: 0 1px 3px rgba(0,0,0,.1); }
+    .mood-feliz.selected { background: #dcfce7; color: #166534; border-color: #4ade80; }
+    .mood-cansado.selected { background: #fef3c7; color: #92400e; border-color: #fbbf24; }
+    .mood-ansioso.selected { background: #dbeafe; color: #1e3a8a; border-color: #60a5fa; }
+    .mood-estressado.selected { background: #fee2e2; color: #991b1b; border-color: #f87171; }
+
+    /* ===== SYMPTOM BUTTON ===== */
+    .symptom-btn {
+      display: flex; align-items: center; gap: 0.75rem;
+      padding: 0.75rem; border-radius: 0.5rem; border: 2px solid #e5e7eb;
+      background: white; color: #4b5563; cursor: pointer; text-align: left;
+      font-size: 0.875rem; transition: all 0.15s; width: 100%;
+    }
+    .symptom-btn:hover { background: #f9fafb; border-color: #d1d5db; }
+    .symptom-btn.active { border-color: var(--primary); background: #eff6ff; color: var(--primary); font-weight: 500; }
+    .symptom-check {
+      width: 1.25rem; height: 1.25rem; border-radius: 50%; border: 2px solid #d1d5db;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+      margin-left: auto; transition: all 0.15s;
+    }
+    .symptom-btn.active .symptom-check { background: var(--primary); border-color: var(--primary); }
+    .symptom-check-icon { display: none; }
+    .symptom-btn.active .symptom-check-icon { display: block; color: white; }
+
+    /* ===== ACCORDION ===== */
+    .accordion-item { border-bottom: 1px solid var(--border); }
+    .accordion-item:last-child { border-bottom: none; }
+    .accordion-trigger {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1rem 0; width: 100%; cursor: pointer; background: none; border: none;
+      font-size: 0.9375rem; font-weight: 500; color: var(--fg); text-align: left; gap: 0.5rem;
+    }
+    .accordion-trigger:hover { color: var(--primary); }
+    .accordion-content { padding-bottom: 1rem; color: var(--fg); }
+    .accordion-content ol, .accordion-content ul { padding-left: 1.25rem; }
+    .accordion-content li { margin-bottom: 0.5rem; font-size: 0.875rem; line-height: 1.6; }
+    .accordion-arrow { transition: transform 0.2s; flex-shrink: 0; }
+    .accordion-arrow.open { transform: rotate(90deg); }
+
+    /* ===== ALERT ===== */
+    .alert { padding: 0.875rem 1rem; border-radius: var(--radius); border: 1px solid; display: flex; gap: 0.75rem; }
+    .alert-error { background: #fef2f2; border-color: #fca5a5; color: #991b1b; }
+    .alert-warning { background: #fffbeb; border-color: #fcd34d; color: #92400e; }
+    .alert-success { background: #ecfdf5; border-color: #6ee7b7; color: #065f46; }
+    .alert-info { background: #eff6ff; border-color: #93c5fd; color: #1e40af; }
+
+    /* ===== SKELETON ===== */
+    .skeleton { background: linear-gradient(90deg, #e2e8f0 25%, #f1f5f9 50%, #e2e8f0 75%); background-size: 200% 100%; animation: shimmer 1.5s infinite; border-radius: var(--radius); }
+    @keyframes shimmer { to { background-position: -200% 0; } }
+
+    /* ===== TOAST ===== */
+    #toast-container { position: fixed; top: 5rem; right: 1.5rem; z-index: 1000; display: flex; flex-direction: column; gap: 0.5rem; }
+    .toast {
+      background: var(--fg); color: white;
+      padding: 0.75rem 1.25rem; border-radius: var(--radius);
+      box-shadow: var(--shadow-md); font-size: 0.875rem;
+      max-width: 20rem; animation: slideIn 0.2s ease;
+    }
+    .toast-title { font-weight: 600; }
+    .toast-desc { color: rgba(255,255,255,0.75); font-size: 0.8125rem; margin-top: 0.125rem; }
+    @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+
+    /* ===== MAIN LAYOUT ===== */
+    main { flex: 1; }
+    .section { max-width: 72rem; margin: 0 auto; padding: 1.5rem 1rem; }
+    footer { border-top: 1px solid var(--border); background: rgba(248,250,252,0.9); padding: 1.25rem; text-align: center; font-size: 0.8125rem; color: var(--muted-fg); letter-spacing: 0.01em; }
+
+    /* ===== REMINDER STATUS ===== */
+    .reminder-row {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 0.75rem; padding: 1rem; border-radius: var(--radius); border: 1px solid var(--border);
+      transition: background 0.15s;
+    }
+    .reminder-row:hover { background: var(--muted); }
+
+    /* ===== EXERCISE CARD ===== */
+    .video-placeholder {
+      margin-bottom: 0.75rem; border-radius: 0.5rem;
+      background: var(--muted); border: 2px dashed #cbd5e1;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 2rem; color: var(--muted-fg);
+    }
+
+    /* ===== RESULT CARD COLORS ===== */
+    .result-urgente { border-color: #f87171; background: #fff5f5; color: #7f1d1d; }
+    .result-moderado { border-color: #fbbf24; background: #fffcf0; color: #78350f; }
+    .result-leve { border-color: #6ee7b7; background: #f0fdf4; color: #064e3b; }
+
+    /* ===== IMC BOX ===== */
+    .imc-box { border-radius: 0.75rem; padding: 1.5rem; text-align: center; }
+    .imc-box-yellow { background: #fef3c7; }
+    .imc-box-green { background: #d1fae5; }
+    .imc-box-orange { background: #ffedd5; }
+    .imc-box-red { background: #fee2e2; }
+
+    /* ===== MONO ===== */
+    .mono { font-family: 'Courier New', monospace; background: var(--muted); padding: 0.5rem 0.75rem; border-radius: var(--radius); font-size: 0.875rem; }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 640px) {
+      .nav-desktop { display: none; }
+      .hamburger { display: flex; }
+      .grid-3 { grid-template-columns: 1fr; }
+    }
+
+    /* ===== LOGIN / CADASTRO EXTRAS ===== */
+    .name-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+    .hp-field { position: absolute !important; left: -10000px !important; width: 1px; height: 1px; overflow: hidden; }
+    .otp-input { letter-spacing: 0.5em; text-align: center; font-size: 1.25rem !important; font-family: 'Courier New', monospace; }
+    .secret-key { font-family: 'Courier New', monospace; background: var(--muted); padding: 0.625rem 0.75rem; border-radius: var(--radius); word-break: break-all; font-size: 0.95rem; letter-spacing: 0.08em; user-select: all; }
+    .link-btn { padding: 0; font-size: inherit; color: var(--primary); text-decoration: underline; background: none; border: none; cursor: pointer; }
+
+    /* ===== CAPTCHA (NÃO SOU UM ROBÔ) ===== */
+    .captcha-box { border: 1px solid var(--border); border-radius: var(--radius); background: #f9fafb; padding: 0.75rem; }
+    .captcha-check { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
+    .captcha-check label { display: flex; align-items: center; gap: 0.625rem; cursor: pointer; }
+    .captcha-check input[type="checkbox"] { width: 1.375rem; height: 1.375rem; }
+    .captcha-brand { display: flex; flex-direction: column; align-items: center; font-size: 0.625rem; color: var(--muted-fg); line-height: 1.2; text-align: center; }
+    .captcha-challenge { margin-top: 0.75rem; display: flex; flex-direction: column; gap: 0.5rem; }
+    .captcha-row { display: flex; gap: 0.5rem; align-items: center; }
+    #captcha-canvas { border-radius: 0.375rem; border: 1px solid var(--border); background: #fff; }
+    .captcha-pergunta { font-size: 1.125rem; font-weight: 600; padding: 0.5rem 0.75rem; background: #fff; border: 1px solid var(--border); border-radius: 0.375rem; }
+
+    /* ===== CHAT DE SUPORTE (IA) ===== */
+    .chat-fab {
+      position: fixed; bottom: 1.5rem; right: 1.5rem; z-index: 900;
+      width: 3.5rem; height: 3.5rem; border-radius: 50%; border: none;
+      background: var(--primary); color: #fff; cursor: pointer;
+      box-shadow: 0 6px 16px rgba(30,64,175,.35);
+      display: flex; align-items: center; justify-content: center; transition: transform .15s, background .15s;
+    }
+    .chat-fab:hover { transform: scale(1.06); background: var(--primary-hover); }
+    .chat-fab:focus-visible { outline: 3px solid #93c5fd; outline-offset: 2px; }
+    .chat-fab:focus-visible { outline: 3px solid #93c5fd; outline-offset: 2px; }
+    .chat-panel {
+      position: fixed; bottom: 5.75rem; right: 1.5rem; z-index: 900;
+      width: min(23rem, calc(100vw - 2rem)); height: min(32rem, calc(100vh - 8rem));
+      background: var(--surface); border: 1px solid var(--border); border-radius: 0.75rem;
+      box-shadow: 0 12px 32px rgba(15,23,42,.18);
+      display: flex; flex-direction: column; overflow: hidden; animation: chatIn .18s ease;
+    }
+    @keyframes chatIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+    .chat-head { background: var(--primary); color: #fff; padding: 0.75rem 1rem; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+    .chat-head-title { font-weight: 600; font-size: 0.95rem; }
+    .chat-head-sub { font-size: 0.75rem; opacity: .9; display: flex; align-items: center; gap: 0.375rem; }
+    .chat-dot { width: 0.5rem; height: 0.5rem; border-radius: 50%; background: #4ade80; display: inline-block; }
+    .chat-close { background: transparent; border: none; color: #fff; cursor: pointer; padding: 0.25rem; border-radius: 0.375rem; display: flex; }
+    .chat-close:hover { background: rgba(255,255,255,.15); }
+    .chat-body { flex: 1; overflow-y: auto; padding: 1rem; display: flex; flex-direction: column; gap: 0.625rem; background: var(--bg); }
+    .chat-msg { max-width: 85%; padding: 0.5rem 0.75rem; border-radius: 0.75rem; font-size: 0.875rem; line-height: 1.5; overflow-wrap: anywhere; }
+    .chat-msg.bot { background: var(--surface); border: 1px solid var(--border); align-self: flex-start; border-bottom-left-radius: 0.25rem; }
+    .chat-msg.user { background: var(--primary); color: #fff; align-self: flex-end; border-bottom-right-radius: 0.25rem; white-space: pre-wrap; }
+    .chat-msg ul, .chat-msg ol { padding-left: 1.1rem; margin: 0.25rem 0; }
+    .chat-msg p + p { margin-top: 0.375rem; }
+    .chat-actions { display: flex; flex-wrap: wrap; gap: 0.375rem; margin-top: 0.5rem; }
+    .chat-chip { border: 1px solid var(--primary); color: var(--primary); background: #fff; border-radius: 9999px; padding: 0.25rem 0.625rem; font-size: 0.75rem; cursor: pointer; line-height: 1.4; }
+    .chat-chip:hover { background: #eff6ff; }
+    .chat-typing { display: inline-flex; gap: 0.25rem; align-items: center; padding: 0.25rem 0; }
+    .chat-typing span { width: 0.375rem; height: 0.375rem; border-radius: 50%; background: #94a3b8; animation: blink 1.2s infinite; }
+    .chat-typing span:nth-child(2) { animation-delay: .2s; }
+    .chat-typing span:nth-child(3) { animation-delay: .4s; }
+    @keyframes blink { 0%, 80%, 100% { opacity: .3; } 40% { opacity: 1; } }
+    .chat-foot { border-top: 1px solid var(--border); padding: 0.625rem; display: flex; gap: 0.5rem; background: var(--surface); }
+    .chat-foot input { flex: 1; }
+    .chat-note { font-size: 0.6875rem; color: var(--muted-fg); text-align: center; padding: 0 0.75rem 0.5rem; background: var(--surface); }
+    @media (max-width: 640px) {
+      .chat-fab { bottom: 1rem; right: 1rem; }
+      .chat-panel { right: 1rem; bottom: 5.25rem; }
+      .name-row { grid-template-columns: 1fr; }
+    }
+
+    /* ===== VLIBRAS WIDGET ===== */
+    [vw] {
+      z-index: 9999 !important;
+    }
+    [vw].enabled [vw-access-button] {
+      z-index: 9999 !important;
+    }
+    [vw].enabled [vw-plugin-wrapper] {
+      z-index: 9999 !important;
+    }
+    .vw-text,
+    .vw-player,
+    .vw-signwindow,
+    .vw-window-glosa {
+      z-index: 10000 !important;
+    }
+  </style>
+</head>
+<body>
+
+<!-- TOAST CONTAINER -->
+<div id="toast-container"></div>
+
+<!-- NAVBAR -->
+<header class="navbar">
+  <div class="navbar-inner">
+    <a class="brand" onclick="handleBrand()">
+      <svg class="logo-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
+        <defs>
+          <linearGradient id="hg" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" style="stop-color:#2563eb"/>
+            <stop offset="100%" style="stop-color:#3b82f6"/>
+          </linearGradient>
+          <linearGradient id="cg" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" style="stop-color:#16a34a"/>
+            <stop offset="100%" style="stop-color:#22c55e"/>
+          </linearGradient>
+        </defs>
+        <path d="M60 100 C60 100,15 70,15 42 C15 25,28 15,42 15 C50 15,56 20,60 28 C64 20,70 15,78 15 C92 15,105 25,105 42 C105 70,60 100,60 100Z" fill="url(#hg)"/>
+        <rect x="50" y="42" width="20" height="6" rx="3" fill="url(#cg)"/>
+        <rect x="57" y="35" width="6" height="20" rx="3" fill="url(#cg)"/>
+      </svg>
+      <span class="brand-name">Vital Life</span>
+    </a>
+    <nav class="nav-desktop" id="nav-desktop"></nav>
+    <button class="btn btn-ghost btn-icon hamburger" onclick="toggleMobile()" aria-label="Menu">
+      <svg id="ham-open" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      <svg id="ham-close" class="hidden" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+  </div>
+  <nav class="nav-mobile" id="nav-mobile"></nav>
+</header>
+
+<!-- MAIN -->
+<main id="main-content"></main>
+
+<!-- FOOTER -->
+<footer>Vital Life &copy; 2026 &mdash; Tecnologia a Servico da Sua Saude</footer>
+
+<!-- CHAT DE SUPORTE (IA) -->
+<div id="chat-root"></div>
+
+
+<!-- VLibras (tradutor oficial do Governo Federal para Libras) — código oficial gov.br -->
+<div vw class="enabled">
+  <div vw-access-button class="active"></div>
+  <div vw-plugin-wrapper>
+    <div class="vw-plugin-top-wrapper"></div>
+  </div>
+</div>
+<script>
+  // Carrega o VLibras (código oficial) e garante que ele inicie mesmo se a página já tiver terminado de carregar
+  window.vlibrasEstado = 'carregando'; // carregando | pronto | erro
+  function carregarVLibras(tentativa) {
+    tentativa = tentativa || 0;
+    window.vlibrasEstado = 'carregando';
+    var s = document.createElement('script');
+    s.src = 'https://vlibras.gov.br/app/vlibras-plugin.js';
+    s.onload = function () {
+      try {
+        new window.VLibras.Widget('https://vlibras.gov.br/app');
+        // O VLibras se instala no evento "onload" da página. Se ela já terminou de carregar, dispara manualmente.
+        if (document.readyState === 'complete' && typeof window.onload === 'function') window.onload();
+        window.vlibrasEstado = 'pronto';
+      } catch (e) {
+        console.warn('VLibras: falha ao inicializar o widget.', e);
+        window.vlibrasEstado = 'erro';
+      }
+    };
+    s.onerror = function () {
+      s.remove();
+      if (tentativa < 2) setTimeout(function () { carregarVLibras(tentativa + 1); }, 3000);
+      else { window.vlibrasEstado = 'erro'; console.warn('VLibras: serviço do governo indisponível no momento.'); }
+    };
+    document.head.appendChild(s);
+  }
+  carregarVLibras(0);
+</script>
+
+<script>
+// ==================== STATE ====================
+
+const state = {
+  user: null,
+  view: 'login',
+  perfil: null,
+  lembretes: [],
+  rotina: null,
+  exercicios: [],
+  triagens: [],
+  // UI state
+  mobileMenuOpen: false,
+  aguaLitros: 0,
+  horasSono: 0,
+  humorDia: '',
+  filtroCategoria: 'todos',
+  respostas: {},
+  triagemResult: null,
+  showHistorico: false,
+  exercicioExpandido: null,
+  accordionOpen: null,
+  // Forgot password
+  esqueceuSenhaStep: 1,
+  esqueceuSenhaUserId: null,
+  // Login (etapa 2 = código da verificação em duas etapas)
+  loginStep: 1,
+  loginPendenteId: null,
+  // Configurações: segredo temporário enquanto ativa a verificação em duas etapas
+  setup2FA: null,
+  // Chat de suporte (IA)
+  chatAberto: false,
+  chatMsgs: [],
+  chatDigitando: false,
+  // Loading
+  loadingDash: true,
+  loadingLembretes: true,
+  loadingTriagem: true,
+  loadingExercicios: true,
+};
+
+function setState(patch) {
+  Object.assign(state, patch);
+  render();
+}
+
+// ==================== HELPERS ====================
+
+function calcIMC(peso, alturaCm) {
+  const m = alturaCm / 100;
+  return peso / (m * m);
+}
+
+function categoriaIMC(imc) {
+  if (imc < 18.5) return { label: 'Abaixo do peso', cls: 'badge-yellow', boxCls: 'imc-box-yellow', textCls: 'text-yellow' };
+  if (imc < 25)   return { label: 'Peso normal',    cls: 'badge-emerald', boxCls: 'imc-box-green',  textCls: 'text-emerald' };
+  if (imc < 30)   return { label: 'Sobrepeso',      cls: 'badge-orange',  boxCls: 'imc-box-orange', textCls: 'text-orange' };
+  return               { label: 'Obesidade',       cls: 'badge-red',     boxCls: 'imc-box-red',    textCls: 'text-red' };
+}
+
+function fmtDate(str) {
+  if (!str) return '';
+  // CORREÇÃO: "2026-01-15" era lido como UTC e aparecia um dia antes no horário do Brasil
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(str);
+  const d = m ? new Date(+m[1], +m[2] - 1, +m[3]) : new Date(str);
+  if (isNaN(d)) return '';
+  return d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+}
+
+// SEGURANÇA: escapa qualquer texto digitado pelo usuário antes de colocar no HTML (evita XSS)
+function escapeHtml(v) {
+  return String(v ?? '').replace(/[&<>"'`]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;', '`': '&#96;' }[c]));
+}
+
+// CORREÇÃO: o antigo .replace('16','48') só mudava a largura do ícone (a altura ficava errada)
+function sizeIcon(svg, n) {
+  return svg.replace(/width="\d+"/, `width="${n}"`).replace(/height="\d+"/, `height="${n}"`);
+}
+
+function normalizar(s) {
+  return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim().replace(/\s+/g, ' ');
+}
+function soDigitos(s) { return String(s || '').replace(/\D/g, ''); }
+function fmtTelefone(v) {
+  const d = soDigitos(v).slice(0, 11);
+  if (!d) return '';
+  if (d.length <= 2) return `(${d}`;
+  if (d.length <= 6) return `(${d.slice(0, 2)}) ${d.slice(2)}`;
+  if (d.length <= 10) return `(${d.slice(0, 2)}) ${d.slice(2, 6)}-${d.slice(6)}`;
+  return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`;
+}
+function maskTelefone(el) { el.value = fmtTelefone(el.value); }
+// Campo de código de 6 dígitos: aceita colar "123 456" ou "123-456" sem cortar o último número
+function limparCodigo(el) { el.value = soDigitos(el.value).slice(0, 6); }
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+function toast(title, desc = '', variant = 'default') {
+  const el = document.createElement('div');
+  el.className = 'toast';
+  if (variant === 'destructive') el.style.background = '#dc2626';
+  el.innerHTML = `<div class="toast-title">${escapeHtml(title)}</div>${desc ? `<div class="toast-desc">${escapeHtml(desc)}</div>` : ''}`;
+  document.getElementById('toast-container').appendChild(el);
+  setTimeout(() => el.remove(), 3500);
+}
+
+// ==================== BANCO DE DADOS ====================
+// Banco com cache em memória + índices. Antes, cada leitura fazia JSON.parse do localStorage
+// inteiro e cada busca de usuário percorria a lista toda. Agora:
+//  - leituras saem da memória (instantâneas);
+//  - usuários são achados por id/e-mail via índice (Map), sem varrer a lista;
+//  - gravações são agrupadas e enviadas ao localStorage em lote (não travam a tela);
+//  - os dados são salvos ao fechar/trocar de aba, e outras abas abertas são sincronizadas.
+// As chaves continuam com o prefixo "vl_", então os dados que já existiam continuam funcionando.
+
+const DB = (() => {
+  const PREFIX = 'vl_';
+  const cache = new Map();
+  const pendentes = new Set();
+  let timer = null;
+  let idx = null;
+
+  function ler(k) {
+    try { return JSON.parse(localStorage.getItem(PREFIX + k) || 'null'); } catch { return null; }
+  }
+  function flush() {
+    if (timer) { clearTimeout(timer); timer = null; }
+    pendentes.forEach(k => {
+      try { localStorage.setItem(PREFIX + k, JSON.stringify(cache.get(k))); }
+      catch (e) { console.error('DB: falha ao gravar', k, e); }
+    });
+    pendentes.clear();
+  }
+  function get(k) {
+    if (!cache.has(k)) cache.set(k, ler(k));
+    return cache.get(k);
+  }
+  function set(k, v) {
+    cache.set(k, v);
+    if (k === 'users') idx = null;
+    pendentes.add(k);
+    if (!timer) timer = setTimeout(flush, 120);
+    return v;
+  }
+  function push(k, v) { const arr = get(k) || []; arr.push(v); set(k, arr); return v; }
+  function genId() {
+    if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+    const b = (window.crypto ? crypto.getRandomValues(new Uint8Array(16)) : Array.from({ length: 16 }, () => Math.random() * 256 | 0));
+    return Array.from(b, x => x.toString(16).padStart(2, '0')).join('');
+  }
+  function indice() {
+    if (!idx) {
+      const porId = new Map(), porEmail = new Map(), porTelefone = new Map();
+      (get('users') || []).forEach(u => {
+        porId.set(u.id, u);
+        porEmail.set(String(u.email).trim().toLowerCase(), u);
+        if (u.telefone) porTelefone.set(String(u.telefone), u);
+      });
+      idx = { porId, porEmail, porTelefone };
+    }
+    return idx;
+  }
+  function userById(id) { return indice().porId.get(id) || null; }
+  function userByEmail(email) { return indice().porEmail.get(String(email || '').trim().toLowerCase()) || null; }
+  function userByTelefone(tel) { return indice().porTelefone.get(String(tel || '').replace(/\D/g, '')) || null; }
+  function updateUser(id, patch) {
+    const users = get('users') || [];
+    const u = users.find(x => x.id === id);
+    if (!u) return null;
+    Object.assign(u, patch);
+    Object.keys(u).forEach(key => { if (u[key] === undefined) delete u[key]; });
+    set('users', users);
+    return u;
+  }
+
+  window.addEventListener('storage', e => {
+    if (e.key && e.key.startsWith(PREFIX)) {
+      const k = e.key.slice(PREFIX.length);
+      if (!pendentes.has(k)) cache.delete(k);
+      if (k === 'users') idx = null;
+    }
+  });
+  window.addEventListener('pagehide', flush);
+  window.addEventListener('beforeunload', flush);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flush(); });
+
+  return { get, set, push, genId, flush, userById, userByEmail, userByTelefone, updateUser };
+})();
+
+// ==================== SEGURANÇA: SENHAS ====================
+// As senhas deixam de ficar salvas em texto puro. Agora é guardado só um "hash" PBKDF2-SHA256
+// com sal aleatório. Contas antigas são convertidas automaticamente no próximo login.
+
+const Seguranca = {
+  paraHex(buf) { return Array.from(new Uint8Array(buf), b => b.toString(16).padStart(2, '0')).join(''); },
+  deHex(hex) { return new Uint8Array((hex.match(/.{2}/g) || []).map(h => parseInt(h, 16))); },
+  disponivel() { return !!(window.crypto && crypto.subtle); },
+  async hashSenha(senha, saltHex) {
+    if (!this.disponivel()) throw new Error('crypto.subtle indisponível (abra o site via https)');
+    const salt = saltHex ? this.deHex(saltHex) : crypto.getRandomValues(new Uint8Array(16));
+    const chave = await crypto.subtle.importKey('raw', new TextEncoder().encode(senha), 'PBKDF2', false, ['deriveBits']);
+    const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', salt, iterations: 100000, hash: 'SHA-256' }, chave, 256);
+    return { hash: this.paraHex(bits), salt: this.paraHex(salt) };
+  },
+  igual(a, b) {
+    if (typeof a !== 'string' || typeof b !== 'string' || a.length !== b.length) return false;
+    let r = 0;
+    for (let i = 0; i < a.length; i++) r |= a.charCodeAt(i) ^ b.charCodeAt(i);
+    return r === 0;
+  },
+  async verificarSenha(user, senha) {
+    if (!user) return false;
+    if (user.senhaHash && user.salt) {
+      const { hash } = await this.hashSenha(senha, user.salt);
+      return this.igual(hash, user.senhaHash);
+    }
+    if (typeof user.senha === 'string') { // conta criada antes desta atualização
+      if (!this.igual(user.senha, senha)) return false;
+      const h = await this.hashSenha(senha);
+      DB.updateUser(user.id, { senhaHash: h.hash, salt: h.salt, senha: undefined });
+      return true;
+    }
+    return false;
+  },
+};
+
+// ==================== SEGURANÇA: VERIFICAÇÃO EM DUAS ETAPAS (TOTP) ====================
+// Compatível com Google Authenticator, Microsoft Authenticator, Authy etc. (padrão RFC 6238).
+
+const TOTP = {
+  B32: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567',
+  gerarSegredo() { return this.base32(crypto.getRandomValues(new Uint8Array(20))); },
+  base32(bytes) {
+    let bits = 0, val = 0, out = '';
+    for (const b of bytes) {
+      val = (val << 8) | b; bits += 8;
+      while (bits >= 5) { out += this.B32[(val >>> (bits - 5)) & 31]; bits -= 5; }
+    }
+    if (bits > 0) out += this.B32[(val << (5 - bits)) & 31];
+    return out;
+  },
+  deBase32(str) {
+    let bits = 0, val = 0; const out = [];
+    for (const c of String(str).replace(/[\s=]/g, '').toUpperCase()) {
+      const i = this.B32.indexOf(c); if (i < 0) continue;
+      val = (val << 5) | i; bits += 5;
+      if (bits >= 8) { out.push((val >>> (bits - 8)) & 255); bits -= 8; }
+    }
+    return new Uint8Array(out);
+  },
+  async codigo(segredo, contador) {
+    const chave = await crypto.subtle.importKey('raw', this.deBase32(segredo), { name: 'HMAC', hash: 'SHA-1' }, false, ['sign']);
+    const buf = new ArrayBuffer(8); const dv = new DataView(buf);
+    dv.setUint32(0, Math.floor(contador / 4294967296)); dv.setUint32(4, contador >>> 0);
+    const h = new Uint8Array(await crypto.subtle.sign('HMAC', chave, buf));
+    const o = h[h.length - 1] & 15;
+    const bin = ((h[o] & 127) << 24) | (h[o + 1] << 16) | (h[o + 2] << 8) | h[o + 3];
+    return String(bin % 1000000).padStart(6, '0');
+  },
+  // Retorna o "passo" de tempo que bateu (ou -1).
+  // CORREÇÃO: aceita até 90 segundos de diferença entre o relógio do celular e o do computador.
+  async passo(segredo, codigoDigitado) {
+    const c = soDigitos(codigoDigitado).slice(0, 6);
+    if (c.length !== 6) return -1;
+    const t = Math.floor(Date.now() / 30000);
+    for (const d of [0, -1, 1, -2, 2, -3, 3]) {
+      if (Seguranca.igual(await this.codigo(segredo, t + d), c)) return t + d;
+    }
+    return -1;
+  },
+  uri(segredo, email) {
+    return `otpauth://totp/${encodeURIComponent('Vital Life:' + email)}?secret=${segredo}&issuer=${encodeURIComponent('Vital Life')}&algorithm=SHA1&digits=6&period=30`;
+  },
+  formatar(s) { return (s.match(/.{1,4}/g) || []).join(' '); },
+};
+
+// ==================== SEGURANÇA: FIREWALL DA APLICAÇÃO / ANTI-DDoS ====================
+// Camada de proteção dentro do app:
+//  - limita a quantidade de ações por minuto (login, cadastro, chat, lembretes...) contra flood/robôs;
+//  - bloqueia a conta por 5 min após 5 tentativas de login erradas (anti força-bruta);
+//  - barra conteúdos maliciosos (scripts, SQL injection, etc.) antes de salvar;
+//  - registra eventos suspeitos num log de segurança (chave "vl_security_log").
+// IMPORTANTE: proteção contra DDoS de rede (milhares de acessos ao servidor) precisa ser feita
+// no servidor/hospedagem — ex.: Cloudflare, AWS Shield. Veja as instruções que acompanham este arquivo.
+
+const Firewall = {
+  janelas: new Map(),
+  permitir(acao, max, janelaMs) {
+    const agora = Date.now();
+    const lista = (this.janelas.get(acao) || []).filter(t => agora - t < janelaMs);
+    if (lista.length >= max) { this.janelas.set(acao, lista); this.registrar('limite_excedido', acao); return false; }
+    lista.push(agora); this.janelas.set(acao, lista);
+    return true;
+  },
+  PADROES: [
+    /<\s*\/?\s*script/i, /javascript\s*:/i, /\bon[a-z]+\s*=/i,
+    /<\s*(iframe|object|embed|svg|img|link|meta|style|form|base)\b/i,
+    /\bunion\b\s+(all\s+)?\bselect\b/i, /\bdrop\s+table\b/i, /\binsert\s+into\b/i, /\bdelete\s+from\b/i,
+    /'\s*or\s+'?\d+'?\s*=\s*'?\d+/i, /--\s*$/, /\.\.[\/\\]/, /\$\{[^}]*\}/, /data\s*:\s*text\/html/i,
+  ],
+  inspecionar(...valores) {
+    for (const v of valores) {
+      if (v && this.PADROES.some(p => p.test(String(v)))) {
+        this.registrar('conteudo_bloqueado', String(v).slice(0, 80));
+        return false;
+      }
+    }
+    return true;
+  },
+  registrar(tipo, detalhe = '') {
+    const log = DB.get('security_log') || [];
+    log.push({ tipo, detalhe, em: new Date().toISOString() });
+    if (log.length > 200) log.splice(0, log.length - 200);
+    DB.set('security_log', log);
+  },
+  minutosBloqueado(email) {
+    const b = (DB.get('login_bloqueios') || {})[email];
+    return b && b.ate > Date.now() ? Math.ceil((b.ate - Date.now()) / 60000) : 0;
+  },
+  falhaLogin(email) {
+    const todos = DB.get('login_bloqueios') || {};
+    const b = todos[email] || { falhas: 0, ate: 0 };
+    b.falhas++;
+    let restantes = 5 - b.falhas;
+    if (b.falhas >= 5) { b.ate = Date.now() + 5 * 60000; b.falhas = 0; restantes = 0; this.registrar('conta_bloqueada', email); }
+    todos[email] = b; DB.set('login_bloqueios', todos);
+    return restantes;
+  },
+  sucessoLogin(email) {
+    const todos = DB.get('login_bloqueios') || {};
+    if (todos[email]) { delete todos[email]; DB.set('login_bloqueios', todos); }
+  },
+};
+
+// ==================== API LOCAL ====================
+
+// Remove dados sensíveis (hash da senha, segredo da verificação em duas etapas) antes de ir para a tela
+function usuarioPublico(u) {
+  if (!u) return null;
+  const { senha, senhaHash, salt, twoFA, palavraChave, ...pub } = u;
+  return { ...pub, temPalavraChave: !!palavraChave, twoFAAtivo: !!(twoFA && twoFA.ativo) };
+}
+
+async function mockRegister(data) {
+  if (DB.userByEmail(data.email)) return null;
+  if (data.telefone && DB.userByTelefone(data.telefone)) return 'telefone';
+  const { hash, salt } = await Seguranca.hashSenha(data.senha);
+  const { senha, ...resto } = data;
+  const user = { id: DB.genId(), ...resto, email: data.email.toLowerCase(), senhaHash: hash, salt, twoFA: { ativo: false }, criadoEm: new Date().toISOString() };
+  const users = DB.get('users') || [];
+  users.push(user);
+  DB.set('users', users);
+  return user;
+}
+
+function mockGetPerfil(userId) { return DB.get('perfil_' + userId); }
+function mockSavePerfil(data) { DB.set('perfil_' + data.usuarioId, data); return data; }
+
+function mockGetLembretes(userId) { return DB.get('lembretes_' + userId) || []; }
+function mockAddLembrete(data) {
+  const l = { id: DB.genId(), status: 'pendente', ...data };
+  DB.push('lembretes_' + data.usuarioId, l);
+  return l;
+}
+function mockUpdateLembrete(userId, id, status) {
+  const arr = mockGetLembretes(userId);
+  const idx = arr.findIndex(l => l.id === id);
+  if (idx !== -1) arr[idx].status = status;
+  DB.set('lembretes_' + userId, arr);
+}
+
+function mockAutoLembretes(userId) {
+  const user = DB.userById(userId);
+  if (!user) return [];
+  const age = Math.floor((Date.now() - new Date(user.dataNasc)) / (365.25 * 24 * 60 * 60 * 1000));
+  const exames = [];
+  const base = new Date();
+  const next = (days) => new Date(base.getTime() + days * 86400000).toISOString().slice(0, 10);
+  if (user.sexo === 'F' && age >= 25) exames.push({ nomeExame: 'Papanicolau', dataSugerida: next(30) });
+  if (user.sexo === 'F' && age >= 40) exames.push({ nomeExame: 'Mamografia', dataSugerida: next(45) });
+  if (user.sexo === 'M' && age >= 50) exames.push({ nomeExame: 'Exame de Próstata (PSA)', dataSugerida: next(30) });
+  if (age >= 45) exames.push({ nomeExame: 'Check-up Cardiovascular', dataSugerida: next(60) });
+  if (age >= 18) exames.push({ nomeExame: 'Exame de Sangue Completo', dataSugerida: next(14) });
+  const existing = mockGetLembretes(userId).map(l => l.nomeExame);
+  const news = exames.filter(e => !existing.includes(e.nomeExame));
+  news.forEach(e => mockAddLembrete({ ...e, usuarioId: userId }));
+  return news;
+}
+
+function mockGetRotina(userId) { return DB.get('rotina_' + userId); }
+function mockSaveRotina(data) {
+  const prev = mockGetRotina(data.usuarioId) || {};
+  const updated = { ...prev, ...data, dataRegistro: new Date().toISOString() };
+  DB.set('rotina_' + data.usuarioId, updated);
+  return updated;
+}
+
+const EXERCICIOS_DEFAULT = [
+  { id: '1', nome: 'Caminhada Leve', categoria: 'leve', duracaoMinutos: 30, instrucoesTexto: '1. Escolha um local plano e seguro.\n2. Comece devagar por 5 minutos para aquecer.\n3. Caminhe em ritmo confortável por 20 minutos.\n4. Reduza o ritmo nos últimos 5 minutos.\nMantenha postura ereta e respire profundamente.', urlVideo: '' },
+  { id: '2', nome: 'Alongamento Global', categoria: 'leve', duracaoMinutos: 20, instrucoesTexto: '1. Comece com pescoço: gire lentamente para cada lado.\n2. Ombros: eleve e solte 10 vezes.\n3. Coluna: incline suavemente para frente e para os lados.\n4. Pernas: alongue cada músculo por 30 segundos.\nRespire profundamente em cada posição.', urlVideo: '' },
+  { id: '3', nome: 'Agachamento com Peso Corporal', categoria: 'moderado', duracaoMinutos: 20, instrucoesTexto: '1. Fique em pé com os pés afastados na largura dos ombros.\n2. Desça dobrando os joelhos até 90° (como sentar numa cadeira).\n3. Mantenha as costas retas e os joelhos alinhados com os pés.\n4. Suba de volta pressionando os calcanhares no chão.\nFaça 3 séries de 12 repetições.', urlVideo: '' },
+  { id: '4', nome: 'Flexão de Braço', categoria: 'moderado', duracaoMinutos: 15, instrucoesTexto: '1. Posicione-se em prancha com as mãos na largura dos ombros.\n2. Desça o corpo até o peito quase tocar o chão.\n3. Empurre de volta à posição inicial.\n4. Mantenha o corpo reto durante todo o movimento.\nIniciantes podem apoiar os joelhos. 3 séries de 8–10 repetições.', urlVideo: '' },
+  { id: '5', nome: 'HIIT — Circuito Intenso', categoria: 'intenso', duracaoMinutos: 25, instrucoesTexto: '1. Aquecimento: 5 min de polichinelos.\n2. Burpees: 4 séries de 10 repetições (60s descanso).\n3. Mountain climbers: 3 séries de 30s.\n4. Salto em agachamento: 3 séries de 12 repetições.\n5. Descanso: 5 min de caminhada leve.\nManter hidratação durante todo o treino.', urlVideo: '' },
+  { id: '6', nome: 'Corrida Intervalada', categoria: 'intenso', duracaoMinutos: 30, instrucoesTexto: '1. Aquecimento: 5 min de caminhada rápida.\n2. Alternar: 1 min de corrida intensa + 1 min de caminhada.\n3. Repita o ciclo por 20 minutos.\n4. Descanso ativo: 5 min de caminhada.\nMonitore a frequência cardíaca. Ideal em pista ou esteira.', urlVideo: '' },
+];
+function mockGetExercicios(categoria) {
+  return categoria && categoria !== 'todos'
+    ? EXERCICIOS_DEFAULT.filter(e => e.categoria === categoria)
+    : EXERCICIOS_DEFAULT;
+}
+
+function mockGetTriagens(userId) { return DB.get('triagens_' + userId) || []; }
+// ==================== TRIAGEM: REGRAS POR SINTOMA ====================
+// Cada sintoma marcado é analisado: especialista(s), nível de alerta, cuidados e remédios SEM receita.
+// Remédios controlados (tarja preta / receita retida) NUNCA são indicados.
+
+const MEDICAMENTOS_LIVRES = {
+  analgesico: {
+    nome: 'Paracetamol ou Dipirona',
+    uso: 'Analgésicos e antitérmicos para dor leve a moderada.',
+    cuidados: 'Paracetamol: evite se tiver doença no fígado ou consumir bebida alcoólica com frequência. Dipirona: não use se já teve alergia a ela.',
+  },
+  antiinflamatorio: {
+    nome: 'Ibuprofeno ou Naproxeno',
+    uso: 'Anti-inflamatórios para dor com inflamação (articulações, costas, cabeça).',
+    cuidados: 'Não use se tiver gastrite ou úlcera, problema nos rins, pressão alta descontrolada, se estiver grávida ou com suspeita de dengue. Tome após as refeições.',
+  },
+  gelTopico: {
+    nome: 'Diclofenaco em gel (uso na pele)',
+    uso: 'Anti-inflamatório para passar no local dolorido ou inchado.',
+    cuidados: 'Não aplique em feridas ou pele irritada. Lave as mãos após o uso.',
+  },
+  antiacido: {
+    nome: 'Antiácidos (hidróxido de alumínio + hidróxido de magnésio) ou Alginato de sódio',
+    uso: 'Aliviam azia, queimação e má digestão.',
+    cuidados: 'Não use por mais de 2 semanas seguidas sem orientação. Tome com cerca de 2 horas de diferença de outros remédios.',
+  },
+  simeticona: {
+    nome: 'Simeticona',
+    uso: 'Alivia gases e sensação de estufamento.',
+    cuidados: 'Se a dor de estômago continuar ou for forte, procure o médico.',
+  },
+  colirio: {
+    nome: 'Colírio lubrificante (lágrima artificial)',
+    uso: 'Alivia olho seco e cansaço visual, que podem deixar a visão embaçada.',
+    cuidados: 'Não use colírios com corticoide ou antibiótico sem receita. Se a visão não melhorar, procure o oftalmologista.',
+  },
+  fitoSono: {
+    nome: 'Fitoterápicos calmantes leves (Passiflora, Valeriana, Melissa ou chá de Camomila)',
+    uso: 'Podem ajudar a relaxar antes de dormir.',
+    cuidados: 'Podem dar sonolência no dia seguinte. Não misture com bebida alcoólica ou outros calmantes. Grávidas e lactantes devem consultar o médico antes.',
+  },
+};
+
+const TRIAGEM_REGRAS = {
+  dorArticulacoes:     { nome: 'Dor nas articulações', esp: ['Reumatologista', 'Ortopedista'], nivel: 'moderado', meds: ['analgesico', 'antiinflamatorio', 'gelTopico'], dica: 'Repouso da articulação e compressa (fria nas primeiras 48 horas, depois morna).' },
+  dorCostas:           { nome: 'Dor nas costas', esp: ['Ortopedista'], nivel: 'leve', meds: ['analgesico', 'antiinflamatorio', 'gelTopico'], dica: 'Compressas mornas, alongamentos leves e atenção à postura. Dor que desce para a perna ou vem com formigamento precisa de avaliação.' },
+  inchacoArticulacoes: { nome: 'Inchaço nas articulações', esp: ['Reumatologista'], nivel: 'moderado', meds: ['gelTopico', 'analgesico'], dica: 'Eleve o membro e use compressa fria. Inchaço com vermelhidão, calor ou febre precisa de avaliação rápida.' },
+  faltaArConstante:    { nome: 'Falta de ar constante', esp: ['Pneumologista', 'Cardiologista'], nivel: 'urgente', meds: [], dica: 'Falta de ar constante não deve ser tratada em casa.' },
+  dorPeito:            { nome: 'Dor ou desconforto no peito', esp: ['Cardiologista'], nivel: 'urgente', meds: [], dica: 'Dor no peito pode ser sinal de infarto. Procure atendimento imediatamente.' },
+  palpitacao:          { nome: 'Palpitações', esp: ['Cardiologista'], nivel: 'moderado', meds: [], dica: 'Evite café, energéticos, cigarro e bebida alcoólica até ser avaliado.' },
+  dorCabecaFrequente:  { nome: 'Dor de cabeça frequente', esp: ['Neurologista'], nivel: 'moderado', meds: ['analgesico', 'antiinflamatorio'], dica: 'Usar analgésico mais de 2 ou 3 vezes por semana pode piorar a dor de cabeça (efeito rebote). Beba água e durma bem. Dor de cabeça súbita e muito forte é emergência.' },
+  tontura:             { nome: 'Tontura ou vertigem', esp: ['Otorrinolaringologista', 'Neurologista'], nivel: 'moderado', meds: [], dica: 'Ao sentir tontura, sente-se ou deite-se, levante devagar e mantenha-se hidratado.' },
+  visaoEmbacada:       { nome: 'Visão embaçada', esp: ['Oftalmologista'], nivel: 'moderado', meds: ['colirio'], dica: 'Faça pausas das telas a cada 20 minutos. Perda súbita de visão é emergência.' },
+  dorEstomago:         { nome: 'Dor ou desconforto no estômago', esp: ['Gastroenterologista'], nivel: 'leve', meds: ['antiacido', 'simeticona'], dica: 'Faça refeições leves e evite frituras, bebida alcoólica e anti-inflamatórios.' },
+  aziaFrequente:       { nome: 'Azia ou queimação', esp: ['Gastroenterologista'], nivel: 'leve', meds: ['antiacido'], dica: 'Evite deitar logo após comer, café, refrigerante e comidas gordurosas.' },
+  dificuldadeDormir:   { nome: 'Dificuldade para dormir', esp: ['Clínico Geral', 'Médico do Sono'], nivel: 'leve', meds: ['fitoSono'], dica: 'Mantenha horário fixo para dormir, evite telas 1 hora antes e café depois das 16h.' },
+  cansacoExcessivo:    { nome: 'Cansaço excessivo', esp: ['Clínico Geral'], nivel: 'leve', meds: [], dica: 'Pode ser anemia, tireoide ou sono ruim. Um exame de sangue ajuda a descobrir — não tome vitaminas ou suplementos sem saber a causa.' },
+  perdaPesoRepentina:  { nome: 'Perda de peso sem motivo', esp: ['Clínico Geral', 'Endocrinologista'], nivel: 'moderado', meds: [], dica: 'Perda de peso sem explicação precisa de investigação médica.' },
+  sedeExcessiva:       { nome: 'Sede excessiva', esp: ['Endocrinologista'], nivel: 'moderado', meds: [], dica: 'Sede excessiva pode ser sinal de diabetes. Peça um exame de glicemia.' },
+  alteracaoPele:       { nome: 'Alterações na pele', esp: ['Dermatologista'], nivel: 'leve', meds: [], dica: 'Use protetor solar e não passe pomadas sem orientação. Pinta que muda de cor, cresce ou sangra deve ser avaliada logo.' },
+  ansiedade:           { nome: 'Ansiedade frequente', esp: ['Psicólogo', 'Psiquiatra'], nivel: 'moderado', meds: [], dica: 'Respiração lenta, atividade física e conversar com alguém de confiança ajudam. Remédios para ansiedade são controlados e só podem ser receitados por um médico.' },
+  tristezaProfunda:    { nome: 'Tristeza profunda ou desânimo', esp: ['Psicólogo', 'Psiquiatra'], nivel: 'moderado', meds: [], dica: 'Antidepressivos são controlados e só podem ser receitados por um médico. Se precisar conversar agora, ligue 188 (CVV, gratuito, 24 horas).' },
+};
+
+// Combinações de sintomas que aumentam a gravidade
+const TRIAGEM_COMBINACOES = [
+  { se: ['palpitacao', 'dorPeito'], nivel: 'urgente', esp: 'Cardiologista', alerta: 'Palpitações com dor no peito podem indicar problema cardíaco grave.' },
+  { se: ['palpitacao', 'faltaArConstante'], nivel: 'urgente', esp: 'Cardiologista', alerta: 'Palpitações com falta de ar exigem avaliação imediata.' },
+  { se: ['palpitacao', 'tontura'], nivel: 'urgente', esp: 'Cardiologista', alerta: 'Palpitações com tontura podem indicar arritmia.' },
+  { se: ['dorCabecaFrequente', 'tontura', 'visaoEmbacada'], nivel: 'urgente', esp: 'Neurologista', alerta: 'Dor de cabeça com tontura e visão embaçada pode indicar problema neurológico ou pressão alta.' },
+  { se: ['sedeExcessiva', 'perdaPesoRepentina'], nivel: 'urgente', esp: 'Endocrinologista', alerta: 'Sede excessiva com perda de peso é um sinal clássico de diabetes descompensado.' },
+  { se: ['sedeExcessiva', 'cansacoExcessivo'], nivel: 'moderado', esp: 'Endocrinologista', alerta: 'Sede excessiva com cansaço pode indicar alteração na glicose.' },
+  { se: ['tristezaProfunda', 'ansiedade'], nivel: 'moderado', esp: 'Psiquiatra', alerta: 'Tristeza profunda junto com ansiedade merece acompanhamento profissional. Se precisar conversar agora, ligue 188 (CVV).' },
+  { se: ['dorArticulacoes', 'inchacoArticulacoes'], nivel: 'moderado', esp: 'Reumatologista', alerta: 'Dor com inchaço nas articulações pode indicar artrite e deve ser avaliada.' },
+  { se: ['dorEstomago', 'aziaFrequente'], nivel: 'moderado', esp: 'Gastroenterologista', alerta: 'Dor de estômago com azia frequente pode indicar gastrite ou refluxo.' },
+];
+
+const NIVEL_PESO = { leve: 1, moderado: 2, urgente: 3 };
+
+function mockSaveTriagem(data) {
+  const r = data.respostas;
+  const marcados = Object.keys(TRIAGEM_REGRAS).filter(k => r[k]);
+  let nivelAlerta = 'leve';
+  const sobeNivel = n => { if (NIVEL_PESO[n] > NIVEL_PESO[nivelAlerta]) nivelAlerta = n; };
+
+  // 1. Analisa TODOS os sintomas marcados
+  const especialistas = new Map(); // nome -> { pontos, motivos:Set, nivel }
+  const addEsp = (nome, pontos, motivo, nivel) => {
+    const e = especialistas.get(nome) || { pontos: 0, motivos: new Set(), nivel: 'leve' };
+    e.pontos += pontos; e.motivos.add(motivo);
+    if (NIVEL_PESO[nivel] > NIVEL_PESO[e.nivel]) e.nivel = nivel;
+    especialistas.set(nome, e);
+  };
+  const sintomas = marcados.map(k => {
+    const regra = TRIAGEM_REGRAS[k];
+    sobeNivel(regra.nivel);
+    regra.esp.forEach((nome, i) => addEsp(nome, NIVEL_PESO[regra.nivel] * 2 - i, regra.nome, regra.nivel));
+    return { key: k, nome: regra.nome, nivel: regra.nivel, dica: regra.dica };
+  });
+
+  // 2. Combinações de sintomas
+  const alertas = [];
+  TRIAGEM_COMBINACOES.forEach(c => {
+    if (c.se.every(k => r[k])) {
+      sobeNivel(c.nivel);
+      addEsp(c.esp, NIVEL_PESO[c.nivel] * 3, 'Combinação de sintomas', c.nivel);
+      alertas.push({ nivel: c.nivel, texto: c.alerta });
+    }
+  });
+  if (marcados.length >= 5 && nivelAlerta === 'leve') {
+    nivelAlerta = 'moderado';
+    alertas.push({ nivel: 'moderado', texto: 'Você marcou muitos sintomas ao mesmo tempo. Um Clínico Geral pode avaliar tudo de uma vez.' });
+  }
+  if (marcados.length >= 4) addEsp('Clínico Geral', 3, 'Vários sintomas ao mesmo tempo', 'moderado');
+
+  const listaEsp = [...especialistas.entries()]
+    .map(([nome, e]) => ({ nome, nivel: e.nivel, motivos: [...e.motivos], pontos: e.pontos }))
+    .sort((a, b) => NIVEL_PESO[b.nivel] - NIVEL_PESO[a.nivel] || b.pontos - a.pontos);
+
+  // 3. Remédios sem receita — só se NÃO for urgente
+  const medicamentos = [];
+  if (nivelAlerta !== 'urgente') {
+    const porMed = new Map();
+    sintomas.forEach(s => TRIAGEM_REGRAS[s.key].meds.forEach(m => {
+      if (!porMed.has(m)) porMed.set(m, []);
+      porMed.get(m).push(s.nome);
+    }));
+    porMed.forEach((paraSintomas, m) => medicamentos.push({ id: m, ...MEDICAMENTOS_LIVRES[m], paraSintomas }));
+  }
+
+  const result = {
+    id: DB.genId(), respostas: { ...r },
+    especialista: listaEsp[0] ? listaEsp[0].nome : 'Clínico Geral',
+    especialistas: listaEsp, sintomas, alertas, medicamentos, nivelAlerta,
+    usuarioId: data.usuarioId, createdAt: new Date().toISOString(),
+  };
+  DB.push('triagens_' + data.usuarioId, result);
+  return result;
+}
+
+function mockFindUserByEmail(email) {
+  return DB.userByEmail(email);
+}
+
+async function mockUpdatePassword(userId, newSenha) {
+  const { hash, salt } = await Seguranca.hashSenha(newSenha);
+  return !!DB.updateUser(userId, { senhaHash: hash, salt, senha: undefined });
+}
+
+function mockUpdatePalavraChave(userId, palavraChave) {
+  return !!DB.updateUser(userId, { palavraChave });
+}
+
+// ==================== ICONS (inline SVG snippets) ====================
+const icons = {
+  activity:     `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>`,
+  calendar:     `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>`,
+  clipboard:    `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg>`,
+  dumbbell:     `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5h11M17.5 6.5V17.5M6.5 17.5V6.5"/><line x1="2" y1="12" x2="22" y2="12"/><circle cx="5" cy="12" r="2.5"/><circle cx="19" cy="12" r="2.5"/></svg>`,
+  help:         `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`,
+  logout:       `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>`,
+  user:         `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`,
+  heart:        `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>`,
+  chevron:      `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>`,
+  check:        `<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`,
+  clock:        `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>`,
+  alert:        `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>`,
+  triangle:     `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`,
+  shield:       `<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>`,
+  stethoscope:  `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.8 2.3A.3.3 0 1 0 5 2H4a2 2 0 0 0-2 2v5a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6V4a2 2 0 0 0-2-2h-1a.2.2 0 1 0 .3.3"/><path d="M8 15v1a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6v-4"/><circle cx="20" cy="10" r="2"/></svg>`,
+  play:         `<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>`,
+  plus:         `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>`,
+  timer:        `<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M5 3 2 6"/><path d="M22 6l-3-3"/><path d="M6 19l-2 2"/><path d="M18 19l2 2"/></svg>`,
+  droplets:     `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 16.3c2.2 0 4-1.83 4-4.05 0-1.16-.57-2.26-1.71-3.19S7.29 6.75 7 5.3c-.29 1.45-1.14 2.84-2.29 3.76S3 11.1 3 12.25c0 2.22 1.8 4.05 4 4.05z"/><path d="M12.56 6.6A10.97 10.97 0 0 0 14 3.02c.5 2.5 2 4.9 4 6.5s3 3.5 3 5.5a6.98 6.98 0 0 1-11.91 4.97"/></svg>`,
+  moon:         `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`,
+  smile:        `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 13s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>`,
+  cigarette:    `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 12H3a1 1 0 0 0-1 1v2a1 1 0 0 0 1 1h14"/><path d="M22 12h-5"/><path d="M22 16h-5"/><path d="M17 7c0-1.7-1.3-3-3-3 1.7 0 3-1.3 3-3"/></svg>`,
+  key:          `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>`,
+  chat:         `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>`,
+  close:        `<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`,
+  send:         `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>`,
+  refresh:      `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>`,
+  lock:         `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>`,
+};
+
+// ==================== NAV RENDER ====================
+
+function buildNavItems() {
+  if (!state.user) {
+    return [
+      { key: 'login',   label: 'Entrar',     icon: icons.user },
+      { key: 'cadastro',label: 'Cadastrar',  icon: icons.heart },
+    ];
+  }
+  return [
+    { key: 'dashboard', label: 'Dashboard', icon: icons.activity },
+    { key: 'triagem',   label: 'Triagem',   icon: icons.clipboard },
+    { key: 'exercicios',label: 'Exercícios',icon: icons.dumbbell },
+    { key: 'lembretes', label: 'Lembretes', icon: icons.calendar },
+    { key: 'faq',       label: 'FAQ',       icon: icons.help },
+    { key: 'configuracoes', label: 'Configurações', icon: icons.key },
+  ];
+}
+
+function renderNav() {
+  const items = buildNavItems();
+  const makeBtn = (item, extra = '') =>
+    `<button class="btn ${state.view === item.key ? 'btn-default' : 'btn-ghost'} ${extra}" onclick="setView('${item.key}')">${item.icon} ${item.label}</button>`;
+  const logoutBtn = state.user
+    ? `<button class="btn btn-destructive btn-ghost" onclick="logout()">${icons.logout} Sair</button>`
+    : '';
+  document.getElementById('nav-desktop').innerHTML = items.map(i => makeBtn(i)).join('') + logoutBtn;
+  const mobileEl = document.getElementById('nav-mobile');
+  mobileEl.innerHTML = items.map(i => makeBtn(i, 'nav-btn')).join('') + (state.user ? `<button class="btn btn-destructive btn-ghost nav-btn" onclick="logout()">${icons.logout} Sair</button>` : '');
+  if (!state.mobileMenuOpen) mobileEl.classList.remove('open');
+  else mobileEl.classList.add('open');
+}
+
+function toggleMobile() {
+  state.mobileMenuOpen = !state.mobileMenuOpen;
+  document.getElementById('nav-mobile').classList.toggle('open', state.mobileMenuOpen);
+  document.getElementById('ham-open').classList.toggle('hidden', state.mobileMenuOpen);
+  document.getElementById('ham-close').classList.toggle('hidden', !state.mobileMenuOpen);
+}
+
+function handleBrand() {
+  setView(state.user ? 'dashboard' : 'login');
+}
+
+// ==================== VIEW ROUTING ====================
+
+function setView(v) {
+  state.view = v;
+  state.mobileMenuOpen = false;
+  if (v === 'esqueceuSenha') { state.esqueceuSenhaStep = 1; state.esqueceuSenhaUserId = null; }
+  if (v === 'login') { state.loginStep = 1; state.loginPendenteId = null; }
+  if (v !== 'configuracoes') state.setup2FA = null;
+  document.getElementById('ham-open').classList.remove('hidden');
+  document.getElementById('ham-close').classList.add('hidden');
+  renderNav();
+  renderMain();
+  if (v === 'dashboard' && state.user) loadDashboard();
+  if (v === 'lembretes' && state.user) loadLembretes();
+  if (v === 'triagem' && state.user) loadTriagem();
+  if (v === 'exercicios') loadExercicios();
+}
+
+function logout() {
+  state.user = null;
+  state.perfil = null;
+  carregarChat();
+  setView('login');
+  toast('Sessão encerrada', 'Você saiu do sistema.');
+}
+
+// ==================== LOAD DATA ====================
+
+function loadDashboard() {
+  if (!state.user) return;
+  state.loadingDash = true; renderMain();
+  state.perfil = mockGetPerfil(state.user.id);
+  state.lembretes = mockGetLembretes(state.user.id);
+  const r = mockGetRotina(state.user.id);
+  if (r) { state.rotina = r; state.aguaLitros = r.aguaLitros || 0; state.horasSono = r.horasSono || 0; state.humorDia = r.humorDia || ''; }
+  state.loadingDash = false; renderMain();
+}
+
+function loadLembretes() {
+  state.loadingLembretes = true; renderMain();
+  state.lembretes = mockGetLembretes(state.user.id);
+  state.loadingLembretes = false; renderMain();
+}
+
+function loadTriagem() {
+  state.loadingTriagem = true; renderMain();
+  state.triagens = mockGetTriagens(state.user.id);
+  state.loadingTriagem = false; renderMain();
+}
+
+function loadExercicios() {
+  state.loadingExercicios = true; renderMain();
+  state.exercicios = mockGetExercicios(state.filtroCategoria);
+  state.loadingExercicios = false; renderMain();
+}
+
+// ==================== RENDER MAIN ====================
+
+function renderMain() {
+  renderNav();
+  const el = document.getElementById('main-content');
+  if (!state.user && (state.view === 'dashboard' || state.view === 'triagem' || state.view === 'exercicios' || state.view === 'lembretes' || state.view === 'configuracoes')) {
+    el.innerHTML = renderLogin();
+  } else {
+    switch (state.view) {
+      case 'login':    el.innerHTML = renderLogin(); break;
+      case 'cadastro': el.innerHTML = renderCadastro(); break;
+      case 'esqueceuSenha': el.innerHTML = renderEsqueceuSenha(); break;
+      case 'dashboard':el.innerHTML = renderDashboard(); break;
+      case 'lembretes':el.innerHTML = renderLembretes(); break;
+      case 'triagem':  el.innerHTML = renderTriagem(); break;
+      case 'exercicios':el.innerHTML = renderExercicios(); break;
+      case 'faq':      el.innerHTML = renderFAQ(); break;
+      case 'configuracoes': el.innerHTML = renderConfiguracoes(); break;
+      default:         el.innerHTML = renderLogin();
+    }
+  }
+}
+
+function render() { renderMain(); }
+
+// ==================== LOGIN ====================
+
+let loginAbertoEm = 0;
+
+function renderLogin() {
+  if (state.loginStep === 2) return renderLogin2FA();
+  loginAbertoEm = Date.now();
+  return `<div class="flex justify-center items-center" style="padding: 3rem 1rem;">
+    <div class="card" style="width:100%;max-width:26rem;">
+      <div class="card-header text-center">
+        <div style="display:flex;justify-content:center;margin-bottom:0.5rem;">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none" width="64" height="64">
+            <defs><linearGradient id="hg2" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" style="stop-color:#2563eb"/><stop offset="100%" style="stop-color:#3b82f6"/></linearGradient><linearGradient id="cg2" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" style="stop-color:#16a34a"/><stop offset="100%" style="stop-color:#22c55e"/></linearGradient></defs>
+            <path d="M60 100 C60 100,15 70,15 42 C15 25,28 15,42 15 C50 15,56 20,60 28 C64 20,70 15,78 15 C92 15,105 25,105 42 C105 70,60 100,60 100Z" fill="url(#hg2)"/>
+            <rect x="50" y="42" width="20" height="6" rx="3" fill="url(#cg2)"/><rect x="57" y="35" width="6" height="20" rx="3" fill="url(#cg2)"/>
+          </svg>
+        </div>
+        <div class="card-title" style="justify-content:center;font-size:1.5rem;">Entrar</div>
+        <div class="card-desc">Acesse sua conta Vital Life</div>
+      </div>
+      <div class="card-content">
+        <div class="space-y-4">
+          <div class="input-group"><label for="l-email">E-mail ou número de telefone</label><input type="text" id="l-email" placeholder="seu@email.com ou (11) 91234-5678" autocomplete="username" maxlength="120"/></div>
+          <div class="input-group"><label for="l-senha">Senha</label><input type="password" id="l-senha" placeholder="Sua senha" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()"/></div>
+          <div class="hp-field" aria-hidden="true"><label>Não preencha <input type="text" id="lg-website" name="vl_hp_9f2" tabindex="-1" autocomplete="new-password" data-lpignore="true" data-1p-ignore data-form-type="other"/></label></div>
+          <p class="text-sm text-right" style="margin-top:-0.25rem;"><button class="btn btn-ghost" style="padding:0;font-size:inherit;color:var(--primary);text-decoration:underline;" onclick="setView('esqueceuSenha')">Esqueceu a senha?</button></p>
+          ${renderCaptcha()}
+          <div id="l-error" class="hidden alert alert-error text-sm"></div>
+          <button class="btn btn-default w-full" id="btn-login" onclick="doLogin()">Entrar</button>
+          <p class="text-sm text-muted text-center">Não tem conta? <button class="btn btn-ghost" style="padding:0;font-size:inherit;color:var(--primary);text-decoration:underline;" onclick="setView('cadastro')">Cadastre-se</button></p>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+// ---------- Captcha "Não sou um robô" ----------
+const captcha = { codigo: '', modo: 'imagem' };
+
+function renderCaptcha() {
+  captcha.codigo = '';
+  captcha.modo = 'imagem';
+  return `<div class="captcha-box">
+    <div class="captcha-check">
+      <label><input type="checkbox" id="cap-check" onchange="onCaptchaCheck(this)"> <span class="font-medium">Não sou um robô</span></label>
+      <div class="captcha-brand" style="color:var(--primary);">${sizeIcon(icons.shield, 22)}<span class="text-muted">Verificação<br>anti-robô</span></div>
+    </div>
+    <div id="cap-challenge" class="captcha-challenge hidden">
+      <p class="text-xs text-muted" id="cap-instrucao">Digite os caracteres que aparecem na imagem:</p>
+      <div class="captcha-row">
+        <canvas id="captcha-canvas" width="170" height="52" role="img" aria-label="Imagem de verificação"></canvas>
+        <span id="cap-pergunta" class="captcha-pergunta hidden"></span>
+        <button class="btn btn-outline btn-icon" type="button" onclick="novoCaptcha()" title="Gerar outro desafio" aria-label="Gerar outro desafio">${icons.refresh}</button>
+      </div>
+      <input type="text" id="cap-resposta" placeholder="Sua resposta" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="10" onkeydown="if(event.key==='Enter')doLogin()"/>
+      <button type="button" class="link-btn text-xs" style="align-self:flex-start;" id="cap-alternar" onclick="alternarModoCaptcha()">Não consegue ver a imagem? Responder uma conta simples</button>
+    </div>
+  </div>`;
+}
+
+function onCaptchaCheck(cb) {
+  const ch = document.getElementById('cap-challenge');
+  if (!ch) return;
+  if (cb.checked) {
+    ch.classList.remove('hidden');
+    novoCaptcha();
+    setTimeout(() => document.getElementById('cap-resposta')?.focus(), 50);
+  } else {
+    ch.classList.add('hidden');
+    captcha.codigo = '';
+  }
+}
+
+function alternarModoCaptcha() {
+  captcha.modo = captcha.modo === 'imagem' ? 'conta' : 'imagem';
+  const conta = captcha.modo === 'conta';
+  document.getElementById('captcha-canvas').classList.toggle('hidden', conta);
+  document.getElementById('cap-pergunta').classList.toggle('hidden', !conta);
+  document.getElementById('cap-instrucao').textContent = conta ? 'Responda a conta abaixo:' : 'Digite os caracteres que aparecem na imagem:';
+  document.getElementById('cap-alternar').textContent = conta ? 'Prefiro digitar os caracteres da imagem' : 'Não consegue ver a imagem? Responder uma conta simples';
+  novoCaptcha();
+}
+
+function aleatorio(n) { return crypto.getRandomValues(new Uint32Array(1))[0] % n; }
+
+function novoCaptcha() {
+  const resp = document.getElementById('cap-resposta');
+  if (!resp) return;
+  resp.value = '';
+  if (captcha.modo === 'conta') {
+    const a = 2 + aleatorio(9), b = 1 + aleatorio(9);
+    captcha.codigo = String(a + b);
+    document.getElementById('cap-pergunta').textContent = `Quanto é ${a} + ${b}?`;
+    return;
+  }
+  // CORREÇÃO: tirados os caracteres fáceis de confundir (S/5, Z/2, B/8, G/6, O/Q/0, I/1/L, U/V)
+  const chars = 'ACDEFHJKMNPRTWXY34679';
+  captcha.codigo = Array.from({ length: 5 }, () => chars[aleatorio(chars.length)]).join('');
+  const cv = document.getElementById('captcha-canvas');
+  const ctx = cv.getContext('2d');
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  ctx.fillStyle = '#f1f5f9'; ctx.fillRect(0, 0, cv.width, cv.height);
+  for (let i = 0; i < 6; i++) {
+    ctx.strokeStyle = `hsla(${aleatorio(360)},60%,60%,.45)`; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(aleatorio(cv.width), aleatorio(cv.height));
+    ctx.bezierCurveTo(aleatorio(cv.width), aleatorio(cv.height), aleatorio(cv.width), aleatorio(cv.height), aleatorio(cv.width), aleatorio(cv.height));
+    ctx.stroke();
+  }
+  [...captcha.codigo].forEach((c, i) => {
+    ctx.save();
+    ctx.translate(16 + i * 31, 36 + (aleatorio(5) - 2));
+    ctx.rotate((aleatorio(24) - 12) * Math.PI / 180);
+    ctx.font = `bold 28px Arial, Helvetica, sans-serif`;
+    ctx.fillStyle = `hsl(${215 + aleatorio(25)},75%,${22 + aleatorio(10)}%)`;
+    ctx.fillText(c, 0, 0);
+    ctx.restore();
+  });
+  for (let i = 0; i < 25; i++) {
+    ctx.fillStyle = `rgba(15,23,42,${0.08 + Math.random() * 0.15})`;
+    ctx.fillRect(aleatorio(cv.width), aleatorio(cv.height), 2, 2);
+  }
+}
+
+// Normaliza a resposta: ignora espaços, maiúsculas/minúsculas e troca caracteres parecidos
+function normalizarCaptcha(v) {
+  const trocas = { O: '0', Q: '0', I: '1', L: '1', S: '5', Z: '2', B: '8', G: '6', U: 'V' };
+  return String(v || '').toUpperCase().replace(/\s+/g, '').replace(/[OQILSZBGU]/g, c => trocas[c]);
+}
+function captchaValido() {
+  const cb = document.getElementById('cap-check');
+  const r = document.getElementById('cap-resposta');
+  return !!(cb && cb.checked && captcha.codigo && r && normalizarCaptcha(r.value) === normalizarCaptcha(captcha.codigo));
+}
+
+async function doLogin() {
+  const $ = id => document.getElementById(id);
+  const errEl = $('l-error');
+  const btn = $('btn-login');
+  if (!errEl || !btn || btn.disabled) return;
+  const erro = msg => { errEl.textContent = msg; errEl.classList.remove('hidden'); };
+  errEl.classList.add('hidden');
+
+  const identificador = $('l-email').value.trim();
+  const senha = $('l-senha').value;
+  // Aceita e-mail OU número de telefone
+  const ehEmail = identificador.includes('@');
+  const email = ehEmail ? identificador.toLowerCase() : '';
+  const telefone = ehEmail ? '' : soDigitos(identificador);
+  const chaveBloqueio = ehEmail ? email : telefone;
+
+  // Anti-robô: campo invisível preenchido ou envio rápido demais = robô
+  if ($('lg-website').value || Date.now() - loginAbertoEm < 1500) {
+    Firewall.registrar('robo_detectado', 'login');
+    return erro('Não foi possível validar o acesso. Aguarde um instante e tente novamente.');
+  }
+  if (!Firewall.permitir('login', 8, 60000)) return erro('Muitas tentativas em pouco tempo. Aguarde um minuto e tente novamente.');
+  if (!identificador || !senha) return erro('Informe seu e-mail ou telefone e a senha.');
+  if (ehEmail && !EMAIL_RE.test(email)) return erro('Informe um e-mail válido.');
+  if (!ehEmail && telefone.length < 10) return erro('Informe um e-mail ou um número de telefone válido com DDD.');
+  if (!Firewall.inspecionar(identificador)) return erro('Os dados informados contêm caracteres não permitidos.');
+  if (!$('cap-check')?.checked) return erro('Marque a caixa "Não sou um robô" e responda à verificação.');
+  if (!captchaValido()) {
+    novoCaptcha();
+    return erro('A resposta da verificação não confere. Geramos um desafio novo — tente de novo.');
+  }
+  const min = Firewall.minutosBloqueado(chaveBloqueio);
+  if (min) return erro(`Acesso temporariamente bloqueado por excesso de tentativas. Tente novamente em ${min} minuto(s).`);
+
+  btn.disabled = true; btn.textContent = 'Verificando...';
+  try {
+    const user = ehEmail ? DB.userByEmail(email) : DB.userByTelefone(telefone);
+    // Se o e-mail não existe, calcula um hash mesmo assim para o tempo de resposta não revelar quais e-mails têm conta
+    const senhaOk = user ? await Seguranca.verificarSenha(user, senha) : (await Seguranca.hashSenha(senha), false);
+    if (!user || !senhaOk) {
+      const restantes = Firewall.falhaLogin(chaveBloqueio);
+      novoCaptcha();
+      return erro(restantes > 0
+        ? `E-mail/telefone ou senha incorretos. ${restantes} tentativa(s) restante(s) antes do bloqueio temporário. Por segurança, a verificação "Não sou um robô" foi renovada.`
+        : 'Acesso bloqueado por 5 minutos após várias tentativas incorretas.');
+    }
+    Firewall.sucessoLogin(chaveBloqueio);
+    if (user.twoFA && user.twoFA.ativo) {
+      state.loginStep = 2;
+      state.loginPendenteId = user.id;
+      render();
+      setTimeout(() => document.getElementById('lg-otp')?.focus(), 50);
+      return;
+    }
+    concluirLogin(user);
+  } catch (e) {
+    console.error(e);
+    erro('Não foi possível concluir o login. Abra o site por um endereço seguro (https).');
+  } finally {
+    if (document.body.contains(btn)) { btn.disabled = false; btn.textContent = 'Entrar'; }
+  }
+}
+
+function concluirLogin(user) {
+  state.user = usuarioPublico(DB.userById(user.id));
+  state.loginStep = 1;
+  state.loginPendenteId = null;
+  carregarChat();
+  toast('Bem-vindo(a)!', `Olá, ${state.user.nome}!`);
+  setView('dashboard');
+}
+
+// ---------- Etapa 2 do login: código da verificação em duas etapas ----------
+function renderLogin2FA() {
+  return `<div class="flex justify-center items-center" style="padding: 3rem 1rem;">
+    <div class="card" style="width:100%;max-width:26rem;">
+      <div class="card-header text-center">
+        <div style="display:flex;justify-content:center;margin-bottom:0.5rem;color:var(--primary);">${sizeIcon(icons.shield, 48)}</div>
+        <div class="card-title" style="justify-content:center;font-size:1.5rem;">Verificação em duas etapas</div>
+        <div class="card-desc">Abra seu aplicativo autenticador e digite o código de 6 dígitos da conta Vital Life.</div>
+      </div>
+      <div class="card-content">
+        <div class="space-y-4">
+          <div class="input-group"><label for="lg-otp">Código de verificação</label><input type="text" id="lg-otp" class="otp-input" inputmode="numeric" autocomplete="one-time-code" maxlength="12" placeholder="000000" oninput="limparCodigo(this)" onkeydown="if(event.key==='Enter')doLogin2FA()"/></div>
+          <div id="lg-otp-error" class="hidden alert alert-error text-sm"></div>
+          <button class="btn btn-default w-full" id="btn-otp" onclick="doLogin2FA()">Verificar e entrar</button>
+          <p class="text-sm text-muted text-center"><button class="link-btn" onclick="setView('login')">Voltar</button></p>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+async function doLogin2FA() {
+  const errEl = document.getElementById('lg-otp-error');
+  const btn = document.getElementById('btn-otp');
+  if (!errEl || !btn || btn.disabled) return;
+  const erro = msg => { errEl.textContent = msg; errEl.classList.remove('hidden'); };
+  errEl.classList.add('hidden');
+  const user = DB.userById(state.loginPendenteId);
+  if (!user || !user.twoFA || !user.twoFA.ativo) { setView('login'); return; }
+  if (!Firewall.permitir('login2fa', 5, 60000)) return erro('Muitas tentativas. Aguarde um minuto.');
+  const codigo = document.getElementById('lg-otp').value;
+  btn.disabled = true;
+  try {
+    const passo = await TOTP.passo(user.twoFA.segredo, codigo);
+    // Código certo, mas é o mesmo que acabou de ser usado: pede o próximo, sem contar como erro
+    if (passo >= 0 && passo <= (user.twoFA.ultimoPasso || 0)) {
+      return erro('Este código já foi usado. Aguarde o aplicativo mostrar um código novo (até 30 segundos) e digite o novo código.');
+    }
+    if (passo < 0) {
+      const restantes = Firewall.falhaLogin(user.email);
+      if (restantes <= 0) { toast('Acesso bloqueado', 'Muitas tentativas incorretas. Tente novamente em 5 minutos.', 'destructive'); setView('login'); return; }
+      return erro(`Código incorreto. Confira se está usando a conta "Vital Life" no aplicativo e se a data e a hora do celular estão no automático. ${restantes} tentativa(s) restante(s).`);
+    }
+    DB.updateUser(user.id, { twoFA: { ...user.twoFA, ultimoPasso: passo } });
+    Firewall.sucessoLogin(user.email);
+    concluirLogin(user);
+  } catch (e) {
+    console.error(e);
+    erro('Não foi possível validar o código. Tente novamente.');
+  } finally {
+    if (document.body.contains(btn)) btn.disabled = false;
+  }
+}
+
+// ==================== ESQUECEU SENHA ====================
+
+function renderEsqueceuSenha() {
+  if (state.esqueceuSenhaStep === 2) return renderResetSenha();
+  return `<div class="flex justify-center items-center" style="padding: 3rem 1rem;">
+    <div class="card" style="width:100%;max-width:26rem;">
+      <div class="card-header text-center">
+        <div style="display:flex;justify-content:center;margin-bottom:0.5rem;color:var(--primary);">
+          ${sizeIcon(icons.key,48)}
+        </div>
+        <div class="card-title" style="justify-content:center;font-size:1.5rem;">Recuperar Senha</div>
+        <div class="card-desc">Informe seu email e palavra chave para recuperar sua senha</div>
+      </div>
+      <div class="card-content">
+        <div class="space-y-4">
+          <div class="input-group"><label for="es-email">Email</label><input type="email" id="es-email" placeholder="seu@email.com"/></div>
+          <div class="input-group"><label for="es-palavrachave">Palavra Chave <span class="text-muted text-xs">(opcional)</span></label><input type="text" id="es-palavrachave" placeholder="Palavra para recuperação (opcional)"/></div>
+          <div id="es-error" class="hidden alert alert-error text-sm"></div>
+          <button class="btn btn-default w-full" onclick="doEsqueceuSenha()">Recuperar Senha</button>
+          <p class="text-sm text-muted text-center">Lembrou a senha? <button class="btn btn-ghost" style="padding:0;font-size:inherit;color:var(--primary);text-decoration:underline;" onclick="setView('login')">Faça login</button></p>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function renderResetSenha() {
+  return `<div class="flex justify-center items-center" style="padding: 3rem 1rem;">
+    <div class="card" style="width:100%;max-width:26rem;">
+      <div class="card-header text-center">
+        <div style="display:flex;justify-content:center;margin-bottom:0.5rem;color:var(--primary);">
+          ${sizeIcon(icons.key,48)}
+        </div>
+        <div class="card-title" style="justify-content:center;font-size:1.5rem;">Nova Senha</div>
+        <div class="card-desc">Defina sua nova senha de acesso</div>
+      </div>
+      <div class="card-content">
+        <div class="space-y-4">
+          <div class="input-group"><label for="rs-senha">Nova Senha</label><input type="password" id="rs-senha" placeholder="Digite a nova senha"/></div>
+          <div class="input-group"><label for="rs-confirmar">Confirmar Nova Senha</label><input type="password" id="rs-confirmar" placeholder="Confirme a nova senha"/></div>
+          <div id="rs-error" class="hidden alert alert-error text-sm"></div>
+          <button class="btn btn-default w-full" onclick="doResetSenha()">Redefinir Senha</button>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function doEsqueceuSenha() {
+  const email = document.getElementById('es-email').value.trim();
+  const palavraChave = document.getElementById('es-palavrachave').value.trim();
+  const errEl = document.getElementById('es-error');
+  errEl.classList.add('hidden');
+  if (!email) { errEl.textContent = 'Informe seu email.'; errEl.classList.remove('hidden'); return; }
+  if (!Firewall.permitir('recuperar', 5, 60000)) { errEl.textContent = 'Muitas tentativas. Aguarde um minuto.'; errEl.classList.remove('hidden'); return; }
+  const user = mockFindUserByEmail(email);
+  if (!user) { errEl.textContent = 'Email não encontrado.'; errEl.classList.remove('hidden'); return; }
+  if (user.palavraChave) {
+    if (!palavraChave) { errEl.textContent = 'Este usuário possui Palavra Chave. Informe-a para recuperar a senha.'; errEl.classList.remove('hidden'); return; }
+    if (palavraChave !== user.palavraChave) { errEl.textContent = 'Palavra Chave incorreta.'; errEl.classList.remove('hidden'); return; }
+  }
+  state.esqueceuSenhaUserId = user.id;
+  state.esqueceuSenhaStep = 2;
+  render();
+}
+
+async function doResetSenha() {
+  const senha = document.getElementById('rs-senha').value;
+  const confirmar = document.getElementById('rs-confirmar').value;
+  const errEl = document.getElementById('rs-error');
+  errEl.classList.add('hidden');
+  if (!senha || !confirmar) { errEl.textContent = 'Preencha todos os campos.'; errEl.classList.remove('hidden'); return; }
+  if (senha !== confirmar) { errEl.textContent = 'As senhas não coincidem.'; errEl.classList.remove('hidden'); return; }
+  if (senha.length < 3) { errEl.textContent = 'A senha deve ter pelo menos 3 caracteres.'; errEl.classList.remove('hidden'); return; }
+  try { await mockUpdatePassword(state.esqueceuSenhaUserId, senha); }
+  catch (e) { console.error(e); errEl.textContent = 'Não foi possível salvar a senha. Abra o site por um endereço seguro (https).'; errEl.classList.remove('hidden'); return; }
+  state.esqueceuSenhaStep = 1;
+  state.esqueceuSenhaUserId = null;
+  toast('Senha redefinida!', 'Agora você pode fazer login com a nova senha.');
+  setView('login');
+}
+
+// ==================== CADASTRO ====================
+let cadStep = 1, cadUserId = '';
+let cadData = {};
+
+function renderCadastro() {
+  if (cadStep === 2) return renderCadastroPerfil();
+  return `<div class="flex justify-center items-center" style="padding:3rem 1rem;">
+    <div class="card" style="width:100%;max-width:26rem;">
+      <div class="card-header text-center">
+        <div style="display:flex;justify-content:center;margin-bottom:0.5rem;color:var(--primary);">
+          <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+        </div>
+        <div class="card-title" style="justify-content:center;font-size:1.5rem;">Criar Conta</div>
+        <div class="card-desc">Cadastre-se no Vital Life</div>
+      </div>
+      <div class="card-content">
+        <div class="space-y-4">
+          <div class="name-row">
+            <div class="input-group"><label for="c-nome">Nome</label><input type="text" id="c-nome" placeholder="Seu nome" autocomplete="given-name" maxlength="60"/></div>
+            <div class="input-group"><label for="c-sobrenome">Sobrenome</label><input type="text" id="c-sobrenome" placeholder="Seu sobrenome" autocomplete="family-name" maxlength="60"/></div>
+          </div>
+          <div class="input-group"><label>Email</label><input type="email" id="c-email" placeholder="seu@email.com" maxlength="120"/></div>
+          <div class="input-group"><label for="c-telefone">Número de telefone</label><input type="tel" id="c-telefone" placeholder="(11) 91234-5678" autocomplete="tel-national" inputmode="numeric" maxlength="15" oninput="maskTelefone(this)"/></div>
+          <div class="input-group"><label>Senha</label><input type="password" id="c-senha" placeholder="Crie uma senha"/></div>
+          <div class="input-group"><label>Palavra Chave <span class="text-muted text-xs">(opcional)</span></label><input type="text" id="c-palavrachave" placeholder="Palavra para recuperação (opcional)"/></div>
+          <div class="input-group"><label>Data de Nascimento</label><input type="date" id="c-data"/></div>
+          <div class="input-group"><label>Sexo</label>
+            <div class="radio-row">
+              <label class="radio-item"><input type="radio" name="c-sexo" value="M" id="c-m"> Masculino</label>
+              <label class="radio-item"><input type="radio" name="c-sexo" value="F" id="c-f"> Feminino</label>
+            </div>
+          </div>
+          <div class="alert alert-info text-sm">
+            <span class="shrink-0">${sizeIcon(icons.shield, 18)}</span>
+            <div><strong>Verificação em duas etapas (opcional)</strong><p class="mt-1">Para deixar sua conta mais segura, você pode ativar a verificação em duas etapas depois do cadastro, em <strong>Configurações</strong>. Não é obrigatório.</p></div>
+          </div>
+          <div id="c-error" class="hidden alert alert-error text-sm"></div>
+          <button class="btn btn-default w-full" id="btn-cadastrar" onclick="doRegister()">Cadastrar</button>
+          <p class="text-sm text-muted text-center">Já tem conta? <button class="btn btn-ghost" style="padding:0;font-size:inherit;color:var(--primary);text-decoration:underline;" onclick="setView('login')">Faça login</button></p>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function renderCadastroPerfil() {
+  return `<div class="flex justify-center items-center" style="padding:3rem 1rem;">
+    <div class="card" style="width:100%;max-width:26rem;">
+      <div class="card-header text-center">
+        <div style="display:flex;justify-content:center;margin-bottom:0.5rem;color:var(--primary);">${sizeIcon(icons.stethoscope,48)}</div>
+        <div class="card-title" style="justify-content:center;font-size:1.5rem;">Perfil de Saúde</div>
+        <div class="card-desc">Complete seu perfil para recomendações personalizadas</div>
+      </div>
+      <div class="card-content">
+        <div class="space-y-4">
+          <div class="input-group"><label>Peso (kg)</label><input type="number" step="0.1" id="cp-peso" placeholder="Ex: 70.5"/></div>
+          <div class="input-group"><label>Altura (cm)</label><input type="number" step="1" id="cp-altura" placeholder="Ex: 170"/></div>
+          <label class="check-row"><input type="checkbox" id="cp-fumante"> ${icons.cigarette} Sou fumante</label>
+          <div id="cp-error" class="hidden alert alert-error text-sm"></div>
+          <button class="btn btn-default w-full" onclick="doSavePerfil()">Completar Cadastro</button>
+          <button class="btn btn-ghost w-full" onclick="skipPerfil()">Pular esta etapa</button>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+async function doRegister() {
+  const nome = document.getElementById('c-nome').value.trim();
+  const sobrenome = document.getElementById('c-sobrenome').value.trim();
+  const email = document.getElementById('c-email').value.trim().toLowerCase();
+  const telefone = soDigitos(document.getElementById('c-telefone').value);
+  const senha = document.getElementById('c-senha').value;
+  const palavraChave = document.getElementById('c-palavrachave').value.trim();
+  const dataNasc = document.getElementById('c-data').value;
+  const sexoEl = document.querySelector('input[name="c-sexo"]:checked');
+  const errEl = document.getElementById('c-error');
+  const btn = document.getElementById('btn-cadastrar');
+  if (btn.disabled) return;
+  const erro = msg => { errEl.textContent = msg; errEl.classList.remove('hidden'); };
+  errEl.classList.add('hidden');
+  if (!nome || !sobrenome || !email || !telefone || !senha || !dataNasc || !sexoEl) return erro('Todos os campos são obrigatórios.');
+  if (!EMAIL_RE.test(email)) return erro('Informe um e-mail válido.');
+  if (telefone.length < 10) return erro('Informe um número de telefone válido com DDD.');
+  if (!Firewall.inspecionar(nome, sobrenome, email, palavraChave)) return erro('Os dados informados contêm caracteres não permitidos.');
+  if (!Firewall.permitir('cadastro', 3, 60000)) return erro('Muitos cadastros em pouco tempo. Aguarde um minuto.');
+  btn.disabled = true; btn.textContent = 'Criando conta...';
+  let user;
+  try {
+    user = await mockRegister({ nome, sobrenome, email, telefone, senha, palavraChave: palavraChave || '', dataNasc, sexo: sexoEl.value });
+  } catch (e) {
+    console.error(e);
+    return erro('Não foi possível criar a conta. Abra o site por um endereço seguro (https).');
+  } finally {
+    if (document.body.contains(btn)) { btn.disabled = false; btn.textContent = 'Cadastrar'; }
+  }
+  if (user === 'telefone') return erro('Este número de telefone já está cadastrado.');
+  if (!user) return erro('Este email já está cadastrado.');
+  // CORREÇÃO: antes os dados da sessão ficavam incompletos após o cadastro (ex.: "Trocar Senha" sempre dava "senha atual incorreta")
+  cadData = usuarioPublico(user);
+  cadUserId = user.id;
+  cadStep = 2;
+  toast('Conta criada!', 'Agora complete seu perfil de saúde.');
+  render();
+}
+
+function doSavePerfil() {
+  const peso = Number(document.getElementById('cp-peso').value);
+  const altura = Number(document.getElementById('cp-altura').value);
+  const fumante = document.getElementById('cp-fumante').checked;
+  if (!peso || !altura) { document.getElementById('cp-error').textContent = 'Peso e altura são obrigatórios.'; document.getElementById('cp-error').classList.remove('hidden'); return; }
+  mockSavePerfil({ peso, altura, fumante, usuarioId: cadUserId });
+  state.user = { ...cadData };
+  cadStep = 1;
+  carregarChat();
+  toast('Perfil completo!', 'Bem-vindo(a) ao Vital Life!');
+  setView('dashboard');
+}
+
+function skipPerfil() {
+  state.user = { ...cadData };
+  cadStep = 1;
+  carregarChat();
+  toast('Bem-vindo(a)!', `Olá, ${cadData.nome}!`);
+  setView('dashboard');
+}
+
+// ==================== DASHBOARD ====================
+
+function renderDashboard() {
+  if (state.loadingDash) return `<div class="section space-y-6"><div class="skeleton" style="height:2.5rem;width:16rem;"></div><div class="grid grid-3"><div class="skeleton" style="height:8rem;"></div><div class="skeleton" style="height:8rem;"></div><div class="skeleton" style="height:8rem;"></div></div><div class="skeleton" style="height:20rem;"></div></div>`;
+
+  const perfil = state.perfil;
+  const imc = perfil ? calcIMC(perfil.peso, perfil.altura) : null;
+  const cat = imc ? categoriaIMC(imc) : null;
+  const pending = state.lembretes.filter(l => l.status === 'pendente');
+  const nextL = pending[0] || null;
+  const fumante = perfil ? perfil.fumante : false;
+
+  const imcCard = imc && cat ? `
+    <div class="card">
+      <div class="card-header pb-2"><div class="card-desc flex gap-2">${icons.activity} Seu IMC</div></div>
+      <div class="card-content" style="padding-top:0.5rem;">
+        <div class="flex items-center gap-2">
+          <span style="font-size:1.875rem;font-weight:700;">${imc.toFixed(1)}</span>
+          <span class="badge ${cat.cls}">${cat.label}</span>
+        </div>
+      </div>
+    </div>` : `<div class="card"><div class="card-header pb-2"><div class="card-desc flex gap-2">${icons.activity} IMC</div></div><div class="card-content" style="padding-top:0.5rem;"><p class="text-sm text-muted">Complete seu perfil para calcular</p></div></div>`;
+
+  const fumanteCard = `<div class="card"><div class="card-header pb-2"><div class="card-desc flex gap-2">${icons.cigarette} Fumante</div></div><div class="card-content" style="padding-top:0.5rem;"><span class="badge ${fumante ? 'badge-destructive' : 'badge-emerald'}">${fumante ? 'Sim' : 'Não'}</span></div></div>`;
+
+  const nextCard = `<div class="card"><div class="card-header pb-2"><div class="card-desc flex gap-2">${icons.calendar} Próximo Exame</div></div><div class="card-content" style="padding-top:0.5rem;">${nextL ? `<p class="font-medium">${escapeHtml(nextL.nomeExame)}</p><p class="text-sm text-muted">${fmtDate(nextL.dataSugerida)}</p>` : '<p class="text-sm text-muted">Nenhum lembrete pendente</p>'}</div></div>`;
+
+  const aguaPct = Math.min((state.aguaLitros / 2) * 100, 100);
+  const sonoPct = Math.min((state.horasSono / 8) * 100, 100);
+
+  const moods = [
+    { key: 'feliz', label: 'Feliz', color: '#16a34a', icon: '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>' },
+    { key: 'cansado', label: 'Cansado', color: '#d97706', icon: '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>' },
+    { key: 'ansioso', label: 'Ansioso', color: '#2563eb', icon: '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 15h8"/><path d="M9 9h.01"/><path d="M15 9h.01"/></svg>' },
+    { key: 'estressado', label: 'Estressado', color: '#dc2626', icon: '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>' },
+  ];
+  const moodBtns = moods.map(m => `<button class="mood-btn mood-${m.key}${state.humorDia === m.key ? ' selected' : ''}" onclick="selectMood('${m.key}')">${m.icon} ${m.label}</button>`).join('');
+
+  const imcSection = imc && cat ? `
+    <div style="display:flex;flex-wrap:wrap;gap:1rem;align-items:flex-start;border-top:1px solid var(--border);padding-top:1rem;">
+      <div class="imc-box ${cat.boxCls}" style="min-width:140px;">
+        <p style="font-size:2.25rem;font-weight:700;" class="${cat.textCls}">${imc.toFixed(1)}</p>
+        <p class="${cat.textCls}" style="font-size:0.875rem;font-weight:500;">${cat.label}</p>
+      </div>
+      <div style="flex:1;min-width:200px;">
+        <div class="imc-track" style="margin-top:0.5rem;"><div class="imc-marker" style="left:${Math.min(Math.max((imc-15)/25*100,0),100)}%;background:${imc<18.5?'#eab308':imc<25?'#10b981':imc<30?'#f97316':'#ef4444'};"></div></div>
+        <div class="imc-labels"><span>15</span><span>18.5</span><span>25</span><span>30</span><span>40</span></div>
+        <p class="text-xs text-muted mt-2">O IMC é uma referência e não considera fatores como massa muscular. Consulte um profissional de saúde para uma avaliação completa.</p>
+      </div>
+    </div>` : '';
+
+  return `<div class="section space-y-6">
+    <div>
+      <h1 class="text-3xl font-bold">Olá, <span class="text-primary">${escapeHtml(state.user.nome)}</span></h1>
+      <p class="text-muted mt-1">Acompanhamento inteligente da sua saúde</p>
+    </div>
+    <div class="grid grid-3">${imcCard}${fumanteCard}${nextCard}</div>
+    <div class="grid grid-2">
+      <!-- ÁGUA -->
+      <div class="card">
+        <div class="card-header"><div class="card-title" style="color:#3b82f6;">${icons.droplets.replace('currentColor','#3b82f6')} Água Ingerida</div><div class="card-desc">Meta diária: 2,0 litros</div></div>
+        <div class="card-content space-y-4">
+          <div class="space-y-2">
+            <div class="flex justify-between text-sm"><span>${icons.droplets.replace('currentColor','#3b82f6')} Água</span><span style="color:${state.aguaLitros>=2?'#059669':'var(--muted-fg)'};">${state.aguaLitros.toFixed(1)}L / 2L${state.aguaLitros>=2?' ✓':''}</span></div>
+            <div class="progress-track"><div class="progress-fill progress-blue" style="width:${aguaPct}%"></div></div>
+          </div>
+          <div class="flex gap-2"><input type="number" id="agua-val" step="0.1" min="0" max="10" value="${state.aguaLitros||''}" placeholder="Litros (ex: 1.5)" style="flex:1;"/><button class="btn btn-default btn-sm" onclick="saveAgua()">${sizeIcon(icons.droplets,14)} Salvar</button></div>
+          <div class="flex gap-1">${[0.25,0.5,1.0].map(v=>`<button class="btn btn-outline btn-sm text-xs" onclick="addAgua(${v})">+${v}L</button>`).join('')}</div>
+        </div>
+      </div>
+      <!-- SONO -->
+      <div class="card">
+        <div class="card-header"><div class="card-title" style="color:#6366f1;">${icons.moon.replace('currentColor','#6366f1')} Horas de Sono</div><div class="card-desc">Meta diária: 8 horas</div></div>
+        <div class="card-content space-y-4">
+          <div class="space-y-2">
+            <div class="flex justify-between text-sm"><span>${icons.moon.replace('currentColor','#6366f1')} Sono</span><span style="color:${state.horasSono>=8?'#059669':'var(--muted-fg)'};">${state.horasSono.toFixed(1)}h / 8h${state.horasSono>=8?' ✓':''}</span></div>
+            <div class="progress-track"><div class="progress-fill progress-indigo" style="width:${sonoPct}%"></div></div>
+          </div>
+          <div class="flex gap-2"><input type="number" id="sono-val" step="0.5" min="0" max="24" value="${state.horasSono||''}" placeholder="Horas (ex: 7.5)" style="flex:1;"/><button class="btn btn-default btn-sm" onclick="saveSono()">${sizeIcon(icons.moon,14)} Salvar</button></div>
+          <div class="flex gap-1">${[5,6,7,8,9].map(h=>`<button class="btn btn-outline btn-sm text-xs" onclick="setSono(${h})">${h}h</button>`).join('')}</div>
+        </div>
+      </div>
+    </div>
+    <!-- HUMOR -->
+    <div class="card">
+      <div class="card-header"><div class="card-title">${icons.smile} Como você está se sentindo hoje?</div><div class="card-desc">Registre seu humor diariamente para acompanhar seu bem-estar emocional</div></div>
+      <div class="card-content space-y-4">
+        <div class="flex gap-2" style="flex-wrap:wrap;">${moodBtns}</div>
+        ${state.humorDia ? `<p class="text-sm text-muted">Humor registrado: <strong>${moods.find(m=>m.key===state.humorDia)?.icon} ${moods.find(m=>m.key===state.humorDia)?.label}</strong></p>` : ''}
+      </div>
+    </div>
+    <!-- IMC CALCULATOR -->
+    <div class="card">
+      <div class="card-header"><div class="card-title">${icons.activity} Calculadora de IMC</div><div class="card-desc">Atualize seus dados para calcular o Índice de Massa Corporal</div></div>
+      <div class="card-content space-y-4">
+        <div class="grid grid-3" style="gap:0.75rem;">
+          <div class="input-group"><label>Peso (kg)</label><input type="number" id="d-peso" step="0.1" placeholder="Ex: 70.5" value="${perfil?.peso||''}"/></div>
+          <div class="input-group"><label>Altura (cm)</label><input type="number" id="d-altura" step="1" placeholder="Ex: 170" value="${perfil?.altura||''}"/></div>
+          <div style="display:flex;align-items:flex-end;gap:1rem;padding-bottom:0.125rem;">
+            <label class="check-row"><input type="checkbox" id="d-fumante" ${fumante?'checked':''}> Fumante</label>
+            <button class="btn btn-default btn-sm" onclick="saveDashPerfil()">Salvar</button>
+          </div>
+        </div>
+        ${imcSection}
+      </div>
+    </div>
+  </div>`;
+}
+
+function saveAgua() {
+  const v = Number(document.getElementById('agua-val').value) || 0;
+  state.aguaLitros = v;
+  const r = mockSaveRotina({ aguaLitros: v, usuarioId: state.user.id });
+  state.rotina = r;
+  toast('Rotina atualizada!', 'Água registrada.');
+  render();
+}
+function addAgua(inc) {
+  state.aguaLitros = Math.min(+(state.aguaLitros + inc).toFixed(2), 10);
+  const r = mockSaveRotina({ aguaLitros: state.aguaLitros, usuarioId: state.user.id });
+  state.rotina = r;
+  toast('Rotina atualizada!');
+  render();
+}
+function saveSono() {
+  const v = Number(document.getElementById('sono-val').value) || 0;
+  state.horasSono = v;
+  const r = mockSaveRotina({ horasSono: v, usuarioId: state.user.id });
+  state.rotina = r;
+  toast('Rotina atualizada!', 'Sono registrado.');
+  render();
+}
+function setSono(h) {
+  state.horasSono = h;
+  const r = mockSaveRotina({ horasSono: h, usuarioId: state.user.id });
+  state.rotina = r;
+  toast('Rotina atualizada!');
+  render();
+}
+function selectMood(m) {
+  state.humorDia = m;
+  const r = mockSaveRotina({ humorDia: m, usuarioId: state.user.id });
+  state.rotina = r;
+  toast('Humor registrado!');
+  render();
+}
+function saveDashPerfil() {
+  const peso = Number(document.getElementById('d-peso').value);
+  const altura = Number(document.getElementById('d-altura').value);
+  const fumante = document.getElementById('d-fumante').checked;
+  if (!peso || !altura) { toast('Campos obrigatórios', 'Preencha peso e altura.', 'destructive'); return; }
+  const p = mockSavePerfil({ peso, altura, fumante, usuarioId: state.user.id });
+  state.perfil = p;
+  toast('Perfil atualizado', 'Seus dados foram salvos.');
+  render();
+}
+
+// ==================== LEMBRETES ====================
+
+function renderLembretes() {
+  if (state.loadingLembretes) return `<div class="section space-y-6"><div class="skeleton" style="height:2.5rem;width:16rem;"></div><div class="skeleton" style="height:10rem;"></div><div class="skeleton" style="height:16rem;"></div></div>`;
+
+  const statusBadge = s => {
+    if (s === 'concluido') return `<span class="badge badge-emerald">Concluído</span>`;
+    if (s === 'ignorado')  return `<span class="badge badge-secondary">Ignorado</span>`;
+    return `<span class="badge badge-yellow">Pendente</span>`;
+  };
+  const statusIcon = s => {
+    if (s === 'concluido') return `<span style="color:#059669;">${icons.check}</span>`;
+    if (s === 'ignorado')  return `<span style="color:#94a3b8;">${icons.triangle}</span>`;
+    return `<span style="color:#d97706;">${icons.clock}</span>`;
+  };
+
+  const rows = state.lembretes.length === 0
+    ? `<div class="text-center py-12 text-muted">${sizeIcon(icons.calendar,48).replace('width="48"','width="48" style="opacity:.5;display:inline-block;margin-bottom:.75rem;"')}<p>Nenhum lembrete ainda.</p><p class="text-sm mt-1">Clique em "Gerar Lembretes Automáticos" ou adicione manualmente.</p></div>`
+    : `<div class="space-y-3 max-h-96 overflow-y-auto">${state.lembretes.map(l => `
+        <div class="reminder-row">
+          <div class="flex items-center gap-3">
+            ${statusIcon(l.status)}
+            <div><p class="font-medium">${escapeHtml(l.nomeExame)}</p><p class="text-sm text-muted">${fmtDate(l.dataSugerida)}</p></div>
+          </div>
+          <div class="flex items-center gap-2">
+            ${statusBadge(l.status)}
+            ${l.status === 'pendente' ? `<button class="btn btn-outline btn-sm text-xs" onclick="updateLembrete('${l.id}','concluido')">${icons.check} Concluído</button><button class="btn btn-ghost btn-sm text-xs text-muted" onclick="updateLembrete('${l.id}','ignorado')">Ignorar</button>` : ''}
+          </div>
+        </div>`).join('')}</div>`;
+
+  return `<div class="section space-y-6">
+    <div class="flex justify-between items-center" style="flex-wrap:wrap;gap:1rem;">
+      <div><h1 class="text-3xl font-bold">Lembretes de Exames</h1><p class="text-muted mt-1">Gerencie seus exames preventivos</p></div>
+      <button class="btn btn-default" onclick="autoLembretes()" id="btn-auto">${icons.stethoscope} Gerar Lembretes Automáticos</button>
+    </div>
+    <div class="card">
+      <div class="card-header"><div class="card-title">${icons.plus} Adicionar Lembrete</div></div>
+      <div class="card-content">
+        <div class="flex gap-3" style="flex-wrap:wrap;">
+          <input type="text" id="l-nome" placeholder="Nome do exame" style="flex:1;min-width:180px;"/>
+          <input type="date" id="l-data" style="width:180px;"/>
+          <button class="btn btn-default" onclick="addLembrete()">Adicionar</button>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><div class="card-title">Seus Lembretes</div><div class="card-desc">${state.lembretes.length} lembrete(s) no total</div></div>
+      <div class="card-content">${rows}</div>
+    </div>
+  </div>`;
+}
+
+function addLembrete() {
+  const nome = document.getElementById('l-nome').value.trim();
+  const data = document.getElementById('l-data').value;
+  if (!nome || !data) { toast('Campos obrigatórios', 'Preencha nome e data.', 'destructive'); return; }
+  if (!Firewall.inspecionar(nome)) { toast('Conteúdo não permitido', 'O nome do exame contém caracteres não permitidos.', 'destructive'); return; }
+  if (!Firewall.permitir('lembrete', 10, 60000)) { toast('Muitas ações seguidas', 'Aguarde alguns segundos e tente novamente.', 'destructive'); return; }
+  mockAddLembrete({ nomeExame: nome, dataSugerida: data, usuarioId: state.user.id });
+  document.getElementById('l-nome').value = '';
+  document.getElementById('l-data').value = '';
+  toast('Lembrete adicionado!', nome);
+  state.lembretes = mockGetLembretes(state.user.id);
+  render();
+}
+
+function updateLembrete(id, status) {
+  mockUpdateLembrete(state.user.id, id, status);
+  state.lembretes = mockGetLembretes(state.user.id);
+  toast('Status atualizado!');
+  render();
+}
+
+function autoLembretes() {
+  const criados = mockAutoLembretes(state.user.id);
+  state.lembretes = mockGetLembretes(state.user.id);
+  toast('Lembretes gerados!', `${criados.length} lembrete(s) criado(s) automaticamente.`);
+  render();
+}
+
+// ==================== TRIAGEM ====================
+
+const SINTOMAS = [
+  { key: 'dorArticulacoes', label: 'Sente dores nas articulações?', icon: '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/></svg>' },
+  { key: 'dorCostas', label: 'Sente dores nas costas com frequência?', icon: '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>' },
+  { key: 'inchacoArticulacoes', label: 'Percebe inchaço nas articulações?', icon: '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h8"/><path d="M18 14a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/></svg>' },
+  { key: 'faltaArConstante', label: 'Sente falta de ar constante?', icon: '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 16.3c2.2 0 4-1.83 4-4.05 0-1.16-.57-2.26-1.71-3.19S7.29 6.75 7 5.3c-.29 1.45-1.14 2.84-2.29 3.76S3 11.1 3 12.25c0 2.22 1.8 4.05 4 4.05z"/><path d="M12.56 6.6A10.97 10.97 0 0 0 14 3.02c.5 2.5 2 4.9 4 6.5s3 3.5 3 5.5a6.98 6.98 0 0 1-11.91 4.97"/></svg>' },
+  { key: 'dorPeito', label: 'Sente dor ou desconforto no peito?', icon: '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>' },
+  { key: 'palpitacao', label: 'Sente palpitações ou coração acelerado?', icon: '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>' },
+  { key: 'dorCabecaFrequente', label: 'Tem dores de cabeça frequentes?', icon: '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>' },
+  { key: 'tontura', label: 'Sente tontura ou vertigem?', icon: '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M16 12H8"/><path d="M12 8v8"/></svg>' },
+  { key: 'visaoEmbacada', label: 'Tem visão embaçada com frequência?', icon: '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>' },
+  { key: 'dorEstomago', label: 'Sente dor ou desconforto no estômago?', icon: '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 15h8"/><path d="M9 9h.01"/><path d="M15 9h.01"/></svg>' },
+  { key: 'aziaFrequente', label: 'Tem azia ou queimação frequentes?', icon: '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 16.3c2.2 0 4-1.83 4-4.05 0-1.16-.57-2.26-1.71-3.19S7.29 6.75 7 5.3c-.29 1.45-1.14 2.84-2.29 3.76S3 11.1 3 12.25c0 2.22 1.8 4.05 4 4.05z"/></svg>' },
+  { key: 'dificuldadeDormir', label: 'Tem dificuldade para dormir?', icon: '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>' },
+  { key: 'cansacoExcessivo', label: 'Sente cansaço excessivo no dia a dia?', icon: '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M5 3 2 6"/><path d="M22 6l-3-3"/></svg>' },
+  { key: 'perdaPesoRepentina', label: 'Perdeu peso recentemente sem motivo?', icon: '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>' },
+  { key: 'sedeExcessiva', label: 'Sente sede excessiva com frequência?', icon: '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 16.3c2.2 0 4-1.83 4-4.05 0-1.16-.57-2.26-1.71-3.19S7.29 6.75 7 5.3c-.29 1.45-1.14 2.84-2.29 3.76S3 11.1 3 12.25c0 2.22 1.8 4.05 4 4.05z"/><path d="M12.56 6.6A10.97 10.97 0 0 0 14 3.02c.5 2.5 2 4.9 4 6.5s3 3.5 3 5.5a6.98 6.98 0 0 1-11.91 4.97"/></svg>' },
+  { key: 'alteracaoPele', label: 'Notou alterações na pele (manchas, feridas)?', icon: '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>' },
+  { key: 'ansiedade', label: 'Sente ansiedade com frequência?', icon: '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 15h8"/><path d="M9 9h.01"/><path d="M15 9h.01"/></svg>' },
+  { key: 'tristezaProfunda', label: 'Sente tristeza profunda ou desânimo?', icon: '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M16 16s-1.5-2-4-2-4 2-4 2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>' },
+];
+
+function renderTriagem() {
+  if (state.loadingTriagem) return `<div class="section space-y-6"><div class="skeleton" style="height:2.5rem;width:16rem;"></div><div class="skeleton" style="height:24rem;"></div></div>`;
+
+  const sintBtns = SINTOMAS.map(s => `
+    <button class="symptom-btn${state.respostas[s.key]?' active':''}" onclick="toggleSintoma('${s.key}')">
+      <span style="display:flex;align-items:center;color:var(--primary);">${s.icon}</span>
+      <span style="flex:1;">${s.label}</span>
+      <span class="symptom-check"><svg class="symptom-check-icon" xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
+    </button>`).join('');
+
+  const count = Object.values(state.respostas).filter(Boolean).length;
+
+  const resultCfg = r => {
+    if (r.nivelAlerta === 'urgente') return { cls: 'result-urgente', icon: icons.alert, label: 'Urgente', badgeCls: 'badge-red' };
+    if (r.nivelAlerta === 'moderado') return { cls: 'result-moderado', icon: icons.triangle, label: 'Moderado', badgeCls: 'badge-yellow' };
+    return { cls: 'result-leve', icon: icons.check, label: 'Leve', badgeCls: 'badge-green' };
+  };
+
+  const resultCard = state.triagemResult ? (() => {
+    const t = state.triagemResult;
+    const cfg = resultCfg(t);
+    const nivelBadge = n => n === 'urgente' ? '<span class="badge badge-red">Urgente</span>' : n === 'moderado' ? '<span class="badge badge-yellow">Moderado</span>' : '<span class="badge badge-green">Leve</span>';
+    const idade = state.user && state.user.dataNasc ? Math.floor((Date.now() - new Date(state.user.dataNasc)) / (365.25 * 24 * 60 * 60 * 1000)) : null;
+    const esps = (t.especialistas && t.especialistas.length ? t.especialistas : [{ nome: t.especialista, nivel: t.nivelAlerta, motivos: [] }]);
+
+    const espHtml = esps.map((e, i) => `
+      <div class="reminder-row" style="background:rgba(255,255,255,.6);${i === 0 ? 'border-width:2px;' : ''}">
+        <div class="flex items-center gap-3">
+          <span style="color:var(--primary);">${sizeIcon(icons.stethoscope, 22)}</span>
+          <div><p class="font-semibold">${escapeHtml(e.nome)}${i === 0 ? ' <span class="text-xs text-muted">(principal)</span>' : ''}</p>
+          ${e.motivos.length ? `<p class="text-xs text-muted">${e.motivos.map(escapeHtml).join(' · ')}</p>` : ''}</div>
+        </div>
+        ${nivelBadge(e.nivel)}
+      </div>`).join('');
+
+    const sintHtml = (t.sintomas || []).map(s => `<li><strong>${escapeHtml(s.nome)}:</strong> ${escapeHtml(s.dica)}</li>`).join('');
+    const alertasHtml = (t.alertas || []).map(a => `<div class="alert ${a.nivel === 'urgente' ? 'alert-error' : 'alert-warning'} text-sm">${a.nivel === 'urgente' ? icons.alert : icons.triangle}<div>${escapeHtml(a.texto)}</div></div>`).join('');
+
+    let medsHtml;
+    if (t.nivelAlerta === 'urgente') {
+      medsHtml = `<div class="alert alert-error text-sm">${icons.alert}<div><strong>Não tome remédios por conta própria.</strong> Seus sintomas precisam de avaliação médica antes de qualquer medicamento, porque eles podem esconder sinais importantes.</div></div>`;
+    } else if (t.medicamentos && t.medicamentos.length) {
+      const temAinf = t.medicamentos.some(m => m.id === 'antiinflamatorio');
+      const temAnalg = t.medicamentos.some(m => m.id === 'analgesico');
+      medsHtml = `<div class="space-y-3">${t.medicamentos.map(m => `
+        <div style="border:1px solid var(--border);border-radius:var(--radius);padding:.75rem;background:rgba(255,255,255,.75);">
+          <p class="font-semibold">${escapeHtml(m.nome)}</p>
+          <p class="text-xs text-muted">Para: ${m.paraSintomas.map(escapeHtml).join(', ')}</p>
+          <p class="text-sm mt-1">${escapeHtml(m.uso)}</p>
+          <p class="text-sm mt-1"><strong>Cuidados:</strong> ${escapeHtml(m.cuidados)}</p>
+        </div>`).join('')}
+        ${temAinf && temAnalg ? `<p class="text-xs">⚠️ Escolha <strong>um</strong> remédio para dor por vez — não combine analgésico e anti-inflamatório sem orientação.</p>` : ''}
+        ${temAinf && idade !== null && idade >= 60 ? `<p class="text-xs">⚠️ Acima de 60 anos, anti-inflamatórios exigem mais cuidado com estômago, rins e pressão: converse com o farmacêutico ou médico antes.</p>` : ''}
+        <p class="text-xs text-muted">Siga sempre a dose da bula ou a orientação do farmacêutico. Se os sintomas não melhorarem em até 3 dias, ou piorarem, procure o médico. Tenha atenção redobrada se estiver grávida ou amamentando, se for dar o remédio a uma criança, se tiver alergias ou usar outros medicamentos.</p>
+      </div>`;
+    } else {
+      medsHtml = `<p class="text-sm">Para os sintomas marcados <strong>não indicamos remédios sem receita</strong>: o tratamento depende da causa, que só o médico pode descobrir.</p>`;
+    }
+
+    return `<div class="card border-2 ${cfg.cls}" style="margin-top:0;">
+      <div class="card-header"><div class="card-title">${cfg.icon} Resultado da Triagem <span class="badge ${cfg.badgeCls}">${cfg.label}</span></div><div class="card-desc">${(t.sintomas || []).length} sintoma(s) analisado(s)</div></div>
+      <div class="card-content space-y-4">
+        ${t.nivelAlerta === 'urgente' ? `<div class="alert alert-error text-sm">${icons.alert}<div><strong>Nível de alerta urgente</strong> — procure atendimento médico o mais rápido possível ou ligue <strong>192 (SAMU)</strong>.</div></div>` : ''}
+        ${alertasHtml}
+        <div class="space-y-2">
+          <p class="font-semibold">${sizeIcon(icons.stethoscope, 16)} Médicos recomendados</p>
+          ${espHtml}
+        </div>
+        ${sintHtml ? `<div><p class="font-semibold mb-2">O que fazer em cada sintoma</p><ul class="text-sm space-y-1" style="padding-left:1.25rem;">${sintHtml}</ul></div>` : ''}
+        <div>
+          <p class="font-semibold mb-2">💊 Remédios sem receita que podem aliviar</p>
+          ${medsHtml}
+        </div>
+        <div class="alert alert-warning text-sm">${icons.shield}<div><strong>Não indicamos remédios controlados.</strong> Remédios de tarja preta ou com receita retida (como calmantes, remédios para ansiedade, antidepressivos, remédios para dormir e analgésicos fortes) não são indicados aqui, porque somos um site de orientação e não um médico. Esses remédios só podem ser receitados por um médico, após consulta.</div></div>
+        <p class="text-xs text-muted">Este resultado é apenas orientativo e não substitui uma consulta médica.</p>
+      </div>
+    </div>`;
+  })() : '';
+
+  const historicoItems = state.triagens.map(t => {
+    const cfg = resultCfg(t);
+    return `<div class="reminder-row"><div class="flex items-center gap-3">${cfg.icon}<div><p class="font-medium text-sm">${t.especialista}</p><p class="text-xs text-muted">${fmtDate(t.createdAt)}</p></div></div><span class="badge ${cfg.badgeCls}">${cfg.label}</span></div>`;
+  }).join('');
+
+  return `<div class="section space-y-6">
+    <div>
+      <h1 class="text-3xl font-bold flex gap-2 items-center">${sizeIcon(icons.clipboard,28)} Triagem Inteligente</h1>
+      <p class="text-muted mt-1">Responda ao questionário e descubra qual especialista procurar</p>
+    </div>
+    <div class="card border-2" style="border-color:#fcd34d;">
+      <div class="card-content pt-4 flex gap-3">${icons.shield.replace('currentColor','#d97706')}<div><p class="font-semibold" style="color:#92400e;">Aviso Legal Importante</p><p class="text-sm mt-1" style="color:#b45309;">Estas sugestões <strong>não substituem uma avaliação médica profissional</strong>. Em caso de emergência, procure imediatamente um serviço de saúde ou ligue para o SAMU (192).</p><p class="text-sm mt-1" style="color:#b45309;">Indicamos apenas remédios <strong>sem receita</strong>. <strong>Não indicamos remédios controlados</strong>, porque somos um site de orientação e não um médico.</p></div></div>
+    </div>
+    <div class="card">
+      <div class="card-header"><div class="card-title">${icons.stethoscope} Questionário de Sintomas</div><div class="card-desc">Selecione os sintomas que você tem sentido recentemente</div></div>
+      <div class="card-content">
+        <div class="grid grid-2">${sintBtns}</div>
+        <div class="flex items-center gap-3 mt-6" style="flex-wrap:wrap;">
+          <button class="btn btn-default" onclick="submitTriagem()">Analisar Sintomas ${icons.chevron}</button>
+          <p class="text-xs text-muted">${count} sintoma(s) selecionado(s)</p>
+        </div>
+      </div>
+    </div>
+    ${resultCard}
+    ${state.triagens.length > 0 ? `<div class="card"><div class="card-header"><button class="btn btn-ghost w-full" style="justify-content:space-between;padding:0;" onclick="toggleHistorico()"><div class="card-title">${icons.clock} Histórico de Triagens (${state.triagens.length})</div><span class="accordion-arrow${state.showHistorico?' open':''}">${icons.chevron}</span></button></div>${state.showHistorico?`<div class="card-content"><div class="space-y-3 max-h-64 overflow-y-auto">${historicoItems}</div></div>`:''}</div>` : ''}
+  </div>`;
+}
+
+function toggleSintoma(key) {
+  state.respostas[key] = !state.respostas[key];
+  state.triagemResult = null;
+  render();
+}
+function submitTriagem() {
+  const count = Object.values(state.respostas).filter(Boolean).length;
+  if (count === 0) { toast('Nenhuma opção selecionada', 'Selecione ao menos um sintoma.', 'destructive'); return; }
+  const result = mockSaveTriagem({ respostas: state.respostas, usuarioId: state.user.id });
+  state.triagemResult = result;
+  state.triagens = mockGetTriagens(state.user.id);
+  toast('Triagem concluída!', `Recomendação: ${result.especialista}`);
+  render();
+  setTimeout(() => document.querySelector('.result-urgente, .result-moderado, .result-leve')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 100);
+}
+function toggleHistorico() {
+  state.showHistorico = !state.showHistorico;
+  render();
+}
+
+// ==================== EXERCÍCIOS ====================
+
+const CATCFG = {
+  leve:     { label: 'Leve',     cls: 'badge-green',  desc: 'Ideal para iniciantes e idosos' },
+  moderado: { label: 'Moderado', cls: 'badge-blue',   desc: 'Para quem já pratica atividade' },
+  intenso:  { label: 'Intenso',  cls: 'badge-orange', desc: 'Para praticantes regulares' },
+};
+
+function renderExercicios() {
+  if (state.loadingExercicios) return `<div class="section space-y-6"><div class="skeleton" style="height:2.5rem;width:16rem;"></div><div class="grid grid-2"><div class="skeleton" style="height:12rem;"></div><div class="skeleton" style="height:12rem;"></div></div></div>`;
+
+  const rec = (() => {
+    if (!state.user) return 'leve';
+    const age = Math.floor((Date.now() - new Date(state.user.dataNasc)) / (365.25*24*60*60*1000));
+    return age >= 60 ? 'leve' : 'moderado';
+  })();
+
+  const filterBtns = `<div class="flex gap-2" style="flex-wrap:wrap;">
+    <button class="btn ${state.filtroCategoria==='todos'?'btn-default':'btn-outline'} btn-sm" onclick="setFiltro('todos')">Todos</button>
+    ${Object.entries(CATCFG).map(([k,v])=>`<button class="btn ${state.filtroCategoria===k?'btn-default':'btn-outline'} btn-sm" onclick="setFiltro('${k}')">${v.label}</button>`).join('')}
+  </div>`;
+
+  const cards = state.exercicios.map(ex => {
+    const cfg = CATCFG[ex.categoria] || CATCFG.leve;
+    const expanded = state.exercicioExpandido === ex.id;
+    const passos = ex.instrucoesTexto.split('\n');
+    return `<div class="card" style="display:flex;flex-direction:column;">
+      <div class="card-header pb-2">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:.5rem;">
+          <div class="card-title" style="font-size:1rem;">${ex.nome}</div>
+          <span class="badge ${cfg.cls}">${cfg.label}</span>
+        </div>
+        <div class="card-desc flex gap-2 mt-1">${icons.timer} ${ex.duracaoMinutos} min</div>
+      </div>
+      <div class="card-content" style="flex:1;display:flex;flex-direction:column;">
+        <div class="video-placeholder">${icons.play}<p class="text-xs mt-1">Vídeo demonstrativo</p><p class="text-xs opacity-50">(em breve)</p></div>
+        <button class="btn btn-ghost" style="justify-content:space-between;padding:0.25rem 0;font-size:.875rem;color:var(--primary);" onclick="toggleExercicio('${ex.id}')">
+          <span>Passo a passo</span><span class="${expanded?'rotate-90':''}" style="transition:transform .2s;">${icons.chevron}</span>
+        </button>
+        ${expanded
+          ? `<div class="mt-2 space-y-1 text-sm text-muted" style="line-height:1.6;">${passos.map(p=>`<p class="whitespace-pre-line">${p}</p>`).join('')}</div>`
+          : `<p class="mt-2 text-sm text-muted line-clamp-2">${passos[0]}</p>`
+        }
+      </div>
+    </div>`;
+  }).join('');
+
+  return `<div class="section space-y-6">
+    <div><h1 class="text-3xl font-bold flex gap-2 items-center">${sizeIcon(icons.dumbbell,28)} Exercícios Recomendados</h1><p class="text-muted mt-1">Práticas físicas adaptadas ao seu perfil de saúde</p></div>
+    <div class="card" style="border-color:rgba(37,99,235,.3);background:#eff6ff;">
+      <div class="card-content pt-4 flex gap-3 items-center">
+        <div style="background:rgba(37,99,235,.1);border-radius:50%;padding:.5rem;">${icons.activity.replace('currentColor','var(--primary)')}</div>
+        <div><p class="text-sm font-medium">Com base no seu perfil, recomendamos exercícios de nível <span class="badge ${CATCFG[rec].cls}">${CATCFG[rec].label}</span></p><p class="text-xs text-muted mt-1">${CATCFG[rec].desc}</p></div>
+      </div>
+    </div>
+    ${filterBtns}
+    ${state.exercicios.length === 0
+      ? `<div class="card"><div class="card-content py-12 text-center text-muted">${sizeIcon(icons.dumbbell,48).replace('width="48"','width="48" style="opacity:.4;display:inline-block;margin-bottom:.75rem;"')}<p>Nenhum exercício encontrado para esta categoria.</p></div></div>`
+      : `<div class="grid grid-2">${cards}</div>`
+    }
+  </div>`;
+}
+
+function setFiltro(cat) {
+  state.filtroCategoria = cat;
+  state.exercicios = mockGetExercicios(cat);
+  render();
+}
+function toggleExercicio(id) {
+  state.exercicioExpandido = state.exercicioExpandido === id ? null : id;
+  render();
+}
+
+// ==================== FAQ ====================
+
+const FAQ_ITEMS = [
+  {
+    id: 'som-video',
+    title: 'O som do vídeo não está saindo na minha tela, o que eu faço?',
+    content: `<ol><li><strong>Verifique se o monitor possui alto-falante embutido</strong> — Consulte o manual do seu monitor para confirmar.</li><li><strong>Cheque os cabos</strong> — Com HDMI, o áudio é transmitido junto. Com VGA ou DVI, você precisa de um cabo P2 separado.</li><li><strong>Altere a saída de áudio:</strong><ul><li><strong>Windows:</strong> Clique com botão direito no ícone de som → "Configurações de som" → selecione o dispositivo correto.</li><li><strong>Mac:</strong> Preferências do Sistema → Som → Saída → selecione o dispositivo desejado.</li></ul></li><li><strong>Verifique os botões físicos de volume do monitor</strong> — Muitos têm botões no painel frontal ou lateral.</li><li><strong>Teste com fones de ouvido</strong> — Para verificar se o áudio do computador está funcionando.</li></ol>`,
+  },
+  {
+    id: 'imc',
+    title: 'Como funciona a calculadora de IMC?',
+    content: `<p style="font-size:.875rem;margin-bottom:.5rem;">O IMC é calculado dividindo o peso (em kg) pela altura (em metros) ao quadrado:</p><div class="mono">IMC = peso / (altura_m)²</div><ul style="margin-top:.75rem;"><li><strong style="color:#d97706;">Abaixo do peso:</strong> IMC &lt; 18,5</li><li><strong style="color:#059669;">Peso normal:</strong> IMC entre 18,5 e 24,9</li><li><strong style="color:#ea580c;">Sobrepeso:</strong> IMC entre 25 e 29,9</li><li><strong style="color:#dc2626;">Obesidade:</strong> IMC ≥ 30</li></ul><p class="text-muted text-sm" style="margin-top:.5rem;">O IMC é uma referência e não considera massa muscular ou distribuição de gordura.</p>`,
+  },
+  {
+    id: 'lembretes-auto',
+    title: 'Como são gerados os lembretes de exames preventivos?',
+    content: `<p class="text-sm" style="margin-bottom:.5rem;">Os lembretes automáticos são gerados com base na sua idade e sexo:</p><ul><li><strong>Mulheres a partir de 25 anos:</strong> Papanicolau (anual)</li><li><strong>Mulheres a partir de 40 anos:</strong> Mamografia (anual)</li><li><strong>Homens a partir de 50 anos:</strong> Exame de Próstata/PSA (anual)</li><li><strong>Todos a partir de 45 anos:</strong> Check-up Cardiovascular (anual)</li><li><strong>Todos a partir de 18 anos:</strong> Exame de Sangue Completo (anual)</li></ul>`,
+  },
+  {
+    id: 'vlibras',
+    title: 'O que é o VLibras e como usar?',
+    content: `<p class="text-sm">O VLibras é uma ferramenta que traduz conteúdos digitais para a Língua Brasileira de Sinais (Libras). Para usar, clique no ícone do VLibras (avatar em língua de sinais) no canto inferior direito e selecione o texto a traduzir. É uma iniciativa do Ministério da Ciência, Tecnologia e Inovação em parceria com a UFPB.</p>`,
+  },
+  {
+    id: 'alterar-dados',
+    title: 'Como altero meus dados de perfil?',
+    content: `<p class="text-sm">Para alterar seus dados de saúde, acesse o <strong>Dashboard</strong> pelo menu de navegação. Na seção "Calculadora de IMC", você pode atualizar peso, altura e informação sobre fumo. Clique em "Salvar" para confirmar. O IMC será recalculado automaticamente.</p>`,
+  },
+];
+
+function renderFAQ() {
+  const items = FAQ_ITEMS.map(item => `
+    <div class="accordion-item">
+      <button class="accordion-trigger" onclick="toggleAccordion('${item.id}')">
+        <span class="flex gap-2 items-center">${icons.chevron.replace('currentColor','var(--primary)')} ${item.title}</span>
+        <span class="accordion-arrow${state.accordionOpen===item.id?' open':''}">${icons.chevron}</span>
+      </button>
+      ${state.accordionOpen === item.id ? `<div class="accordion-content">${item.content}</div>` : ''}
+    </div>`).join('');
+
+  return `<div class="section space-y-6">
+    <div><h1 class="text-3xl font-bold">Ajuda e FAQ</h1><p class="text-muted mt-1">Perguntas frequentes e orientações de uso</p></div>
+    <div class="card"><div class="card-content pt-6">${items}</div></div>
+  </div>`;
+}
+
+function toggleAccordion(id) {
+  state.accordionOpen = state.accordionOpen === id ? null : id;
+  render();
+}
+
+// ==================== CONFIGURAÇÕES ====================
+
+function renderConfiguracoes() {
+  if (!state.user) return renderLogin();
+  const user = state.user;
+  const palavraChaveStatus = user.temPalavraChave
+    ? `<span class="badge badge-emerald">Configurada</span>`
+    : `<span class="badge badge-secondary">Não configurada</span>`;
+
+  return `<div class="section space-y-6">
+    <div>
+      <h1 class="text-3xl font-bold flex gap-2 items-center">${sizeIcon(icons.key,28)} Configurações</h1>
+      <p class="text-muted mt-1">Gerencie sua conta e segurança</p>
+    </div>
+
+    <!-- USER INFO -->
+    <div class="card">
+      <div class="card-header"><div class="card-title">${icons.user} Informações da Conta</div></div>
+      <div class="card-content space-y-3">
+        <div class="flex justify-between items-center" style="flex-wrap:wrap;gap:0.5rem;">
+          <div><p class="text-sm text-muted">Nome</p><p class="font-medium">${escapeHtml(user.nome)} ${escapeHtml(user.sobrenome || '')}</p></div>
+        </div>
+        <div class="flex justify-between items-center" style="flex-wrap:wrap;gap:0.5rem;">
+          <div><p class="text-sm text-muted">Email</p><p class="font-medium">${escapeHtml(user.email)}</p></div>
+        </div>
+        ${user.telefone ? `<div class="flex justify-between items-center" style="flex-wrap:wrap;gap:0.5rem;">
+          <div><p class="text-sm text-muted">Telefone</p><p class="font-medium">${escapeHtml(fmtTelefone(user.telefone))}</p></div>
+        </div>` : ''}
+      </div>
+    </div>
+
+    <!-- VERIFICAÇÃO EM DUAS ETAPAS (OPCIONAL) -->
+    ${render2FACard()}
+
+    <!-- CHANGE PASSWORD -->
+    <div class="card">
+      <div class="card-header"><div class="card-title">${icons.key} Trocar Senha</div><div class="card-desc">Altere sua senha de acesso</div></div>
+      <div class="card-content">
+        <div class="space-y-4">
+          <div class="input-group"><label for="cfg-senha-atual">Senha Atual</label><input type="password" id="cfg-senha-atual" placeholder="Digite sua senha atual"/></div>
+          <div class="input-group"><label for="cfg-senha-nova">Nova Senha</label><input type="password" id="cfg-senha-nova" placeholder="Digite a nova senha"/></div>
+          <div class="input-group"><label for="cfg-senha-confirmar">Confirmar Nova Senha</label><input type="password" id="cfg-senha-confirmar" placeholder="Confirme a nova senha"/></div>
+          <div id="cfg-senha-error" class="hidden alert alert-error text-sm"></div>
+          <button class="btn btn-default" onclick="doChangePassword()">Alterar Senha</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- PALAVRA CHAVE -->
+    <div class="card">
+      <div class="card-header"><div class="card-title">${icons.key} Palavra Chave</div><div class="card-desc">Palavra para recuperação de senha</div></div>
+      <div class="card-content">
+        <div class="space-y-4">
+          <div class="flex items-center gap-2">
+            <span class="text-sm">Status:</span>
+            ${palavraChaveStatus}
+          </div>
+          <div class="input-group"><label for="cfg-palavrachave">Palavra Chave</label><input type="text" id="cfg-palavrachave" placeholder="${user.temPalavraChave ? 'Digite uma nova palavra chave' : 'Defina sua palavra chave'}"/></div>
+          <div id="cfg-pc-error" class="hidden alert alert-error text-sm"></div>
+          <button class="btn btn-default" onclick="doSavePalavraChave()">${user.temPalavraChave ? 'Atualizar' : 'Salvar'} Palavra Chave</button>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function render2FACard() {
+  const user = state.user;
+  const titulo = `<div class="card-header"><div class="card-title">${icons.lock} Verificação em Duas Etapas <span class="badge ${user.twoFAAtivo ? 'badge-emerald' : 'badge-secondary'}">${user.twoFAAtivo ? 'Ativada' : 'Desativada'}</span></div><div class="card-desc">Opcional. Além da senha, pede um código do seu celular para entrar.</div></div>`;
+
+  if (user.twoFAAtivo) {
+    return `<div class="card">${titulo}
+      <div class="card-content"><div class="space-y-4">
+        <div class="alert alert-success text-sm">${sizeIcon(icons.shield, 18)}<div>Sua conta está protegida. Ao entrar, será pedido o código do aplicativo autenticador.</div></div>
+        <div class="input-group"><label for="cfg-2fa-off">Para desativar, digite o código atual do aplicativo</label><input type="text" id="cfg-2fa-off" class="otp-input" inputmode="numeric" autocomplete="one-time-code" maxlength="12" placeholder="000000" oninput="limparCodigo(this)"/></div>
+        <div id="cfg-2fa-error" class="hidden alert alert-error text-sm"></div>
+        <button class="btn btn-outline" onclick="desativar2FA()">Desativar verificação em duas etapas</button>
+      </div></div>
+    </div>`;
+  }
+
+  if (state.setup2FA) {
+    const seg = state.setup2FA;
+    return `<div class="card">${titulo}
+      <div class="card-content"><div class="space-y-4 text-sm">
+        <p><strong>1.</strong> Instale um aplicativo autenticador no celular (Google Authenticator, Microsoft Authenticator ou Authy).</p>
+        <p><strong>2.</strong> No aplicativo, escolha <em>"Inserir chave de configuração"</em> e digite a chave abaixo (nome da conta: Vital Life):</p>
+        <div class="secret-key" id="cfg-2fa-chave">${escapeHtml(TOTP.formatar(seg))}</div>
+        <div class="flex gap-2" style="flex-wrap:wrap;align-items:center;">
+          <button class="btn btn-outline btn-sm" type="button" onclick="copiarChave2FA()">Copiar chave</button>
+          <span class="text-xs text-muted">A chave tem só letras e os números 2 a 7 — não existe 0, 1, 8 ou 9 (é a letra O e a letra I). No aplicativo, escolha o tipo <strong>"Baseado no tempo"</strong>.</span>
+        </div>
+        <p class="text-xs text-muted">Está no celular? <a href="${escapeHtml(TOTP.uri(seg, user.email))}" style="color:var(--primary);">Toque aqui para abrir direto no aplicativo autenticador</a>.</p>
+        <p><strong>3.</strong> Digite o código de 6 dígitos que aparece no aplicativo:</p>
+        <input type="text" id="cfg-2fa-on" class="otp-input" inputmode="numeric" autocomplete="one-time-code" maxlength="12" placeholder="000000" oninput="limparCodigo(this)" onkeydown="if(event.key==='Enter')confirmar2FA()"/>
+        <div id="cfg-2fa-error" class="hidden alert alert-error text-sm"></div>
+        <div class="flex gap-2" style="flex-wrap:wrap;">
+          <button class="btn btn-default" onclick="confirmar2FA()">Confirmar e ativar</button>
+          <button class="btn btn-ghost" onclick="cancelar2FA()">Cancelar</button>
+        </div>
+      </div></div>
+    </div>`;
+  }
+
+  return `<div class="card">${titulo}
+    <div class="card-content"><div class="space-y-4">
+      <p class="text-sm text-muted">Mesmo que alguém descubra sua senha, não conseguirá entrar sem o código gerado no seu celular. Você pode desativar quando quiser.</p>
+      <button class="btn btn-default" onclick="iniciar2FA()">${icons.lock} Ativar verificação em duas etapas</button>
+    </div></div>
+  </div>`;
+}
+
+function copiarChave2FA() {
+  const chave = state.setup2FA || '';
+  const ok = () => toast('Chave copiada!', 'Cole no aplicativo autenticador.');
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(chave).then(ok).catch(() => selecionarChave2FA());
+  } else selecionarChave2FA();
+}
+function selecionarChave2FA() {
+  const el = document.getElementById('cfg-2fa-chave');
+  if (!el) return;
+  const r = document.createRange(); r.selectNodeContents(el);
+  const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r);
+  toast('Chave selecionada', 'Use Copiar (Ctrl+C) e cole no aplicativo autenticador.');
+}
+
+function iniciar2FA() {
+  if (!Seguranca.disponivel()) { toast('Indisponível', 'Abra o site por um endereço seguro (https) para ativar.', 'destructive'); return; }
+  state.setup2FA = TOTP.gerarSegredo();
+  render();
+  setTimeout(() => document.getElementById('cfg-2fa-on')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 50);
+}
+
+function cancelar2FA() {
+  state.setup2FA = null;
+  render();
+}
+
+async function confirmar2FA() {
+  const errEl = document.getElementById('cfg-2fa-error');
+  errEl.classList.add('hidden');
+  if (!Firewall.permitir('2fa_config', 6, 60000)) { errEl.textContent = 'Muitas tentativas. Aguarde um minuto.'; errEl.classList.remove('hidden'); return; }
+  const passo = await TOTP.passo(state.setup2FA, document.getElementById('cfg-2fa-on').value);
+  if (passo < 0) { errEl.textContent = 'Código incorreto. Confira se a chave foi digitada igual (sem trocar a letra O pelo número 0), se o tipo é "Baseado no tempo" e se a data e a hora do celular estão no automático.'; errEl.classList.remove('hidden'); return; }
+  DB.updateUser(state.user.id, { twoFA: { ativo: true, segredo: state.setup2FA, ultimoPasso: passo, ativadoEm: new Date().toISOString() } });
+  state.user.twoFAAtivo = true;
+  state.setup2FA = null;
+  Firewall.registrar('2fa_ativada', state.user.email);
+  toast('Verificação em duas etapas ativada!', 'A partir de agora, o código será pedido ao entrar.');
+  render();
+}
+
+async function desativar2FA() {
+  const errEl = document.getElementById('cfg-2fa-error');
+  errEl.classList.add('hidden');
+  if (!Firewall.permitir('2fa_config', 6, 60000)) { errEl.textContent = 'Muitas tentativas. Aguarde um minuto.'; errEl.classList.remove('hidden'); return; }
+  const user = DB.userById(state.user.id);
+  const passo = user && user.twoFA ? await TOTP.passo(user.twoFA.segredo, document.getElementById('cfg-2fa-off').value) : -1;
+  if (passo < 0) { errEl.textContent = 'Código incorreto.'; errEl.classList.remove('hidden'); return; }
+  DB.updateUser(user.id, { twoFA: { ativo: false } });
+  state.user.twoFAAtivo = false;
+  Firewall.registrar('2fa_desativada', user.email);
+  toast('Verificação em duas etapas desativada.');
+  render();
+}
+
+async function doChangePassword() {
+  const senhaAtual = document.getElementById('cfg-senha-atual').value;
+  const senhaNova = document.getElementById('cfg-senha-nova').value;
+  const senhaConfirmar = document.getElementById('cfg-senha-confirmar').value;
+  const errEl = document.getElementById('cfg-senha-error');
+  errEl.classList.add('hidden');
+  if (!senhaAtual || !senhaNova || !senhaConfirmar) { errEl.textContent = 'Preencha todos os campos.'; errEl.classList.remove('hidden'); return; }
+  if (!Firewall.permitir('trocar_senha', 5, 60000)) { errEl.textContent = 'Muitas tentativas. Aguarde um minuto.'; errEl.classList.remove('hidden'); return; }
+  try {
+    // CORREÇÃO: a senha atual agora é conferida no banco (antes falhava para quem tinha acabado de se cadastrar)
+    const ok = await Seguranca.verificarSenha(DB.userById(state.user.id), senhaAtual);
+    if (!ok) { errEl.textContent = 'Senha atual incorreta.'; errEl.classList.remove('hidden'); return; }
+    if (senhaNova !== senhaConfirmar) { errEl.textContent = 'As senhas não coincidem.'; errEl.classList.remove('hidden'); return; }
+    if (senhaNova.length < 3) { errEl.textContent = 'A nova senha deve ter pelo menos 3 caracteres.'; errEl.classList.remove('hidden'); return; }
+    await mockUpdatePassword(state.user.id, senhaNova);
+  } catch (e) {
+    console.error(e);
+    errEl.textContent = 'Não foi possível alterar a senha. Abra o site por um endereço seguro (https).'; errEl.classList.remove('hidden'); return;
+  }
+  toast('Senha alterada!', 'Sua senha foi atualizada com sucesso.');
+  render();
+}
+
+function doSavePalavraChave() {
+  const palavraChave = document.getElementById('cfg-palavrachave').value.trim();
+  const errEl = document.getElementById('cfg-pc-error');
+  errEl.classList.add('hidden');
+  if (!palavraChave) { errEl.textContent = 'Informe uma palavra chave.'; errEl.classList.remove('hidden'); return; }
+  if (!Firewall.inspecionar(palavraChave)) { errEl.textContent = 'A palavra chave contém caracteres não permitidos.'; errEl.classList.remove('hidden'); return; }
+  mockUpdatePalavraChave(state.user.id, palavraChave);
+  state.user.temPalavraChave = true;
+  toast('Palavra Chave salva!', 'Sua palavra chave foi atualizada com sucesso.');
+  render();
+}
+
+// ==================== SUPORTE COM IA (ASSISTENTE VITA) ====================
+// A assistente funciona sozinha, direto no navegador, com uma base de conhecimento sobre o Vital Life.
+// Ela entende a pergunta do cliente (mesmo sem acento ou com palavras diferentes), usa os dados da
+// conta para responder (IMC, próximo exame, se a verificação em duas etapas está ativa...) e
+// leva o cliente direto para a tela certa.
+//
+// OPCIONAL — conectar um modelo de IA de verdade (ex.: Claude):
+//   1. Crie um endpoint no SEU servidor que receba POST { mensagem, historico, usuario }
+//      e devolva { "resposta": "texto" } chamando a API da IA com a sua chave.
+//   2. Coloque a URL abaixo em "endpoint". NUNCA coloque a chave da API neste arquivo.
+//   Se o endpoint falhar, a assistente local responde no lugar.
+
+const SUPORTE = {
+  nome: 'Vita',
+  endpoint: '',        // ex.: 'https://seu-servidor.com/api/suporte'
+  contatoHumano: '',   // ex.: 'suporte@vitallife.com.br ou WhatsApp (11) 90000-0000'
+};
+
+const BASE_SUPORTE = [
+  {
+    id: 'crise', prioridade: 100,
+    chaves: ['suicidio', 'me matar', 'tirar minha vida', 'quero morrer', 'nao quero mais viver', 'me machucar', 'autolesao', 'me cortar', 'acabar com tudo'],
+    resposta: () => `<p>Sinto muito que você esteja passando por isso. Você não está sozinho(a) e merece apoio agora.</p>
+      <p><strong>CVV – Centro de Valorização da Vida: ligue 188</strong> (gratuito, 24 horas) ou converse pelo chat em cvv.org.br.</p>
+      <p>Se você estiver em perigo imediato, ligue <strong>192 (SAMU)</strong> ou vá ao pronto-socorro mais próximo. Se puder, chame alguém de confiança para ficar com você.</p>`,
+  },
+  {
+    id: 'emergencia', prioridade: 90,
+    chaves: ['dor no peito', 'infarto', 'avc', 'derrame', 'desmaio', 'desmaiei', 'desmaiou', 'nao consigo respirar', 'falta de ar forte', 'sangramento', 'convulsao', 'emergencia', 'envenenamento', 'overdose', 'engasgado', 'boca torta'],
+    resposta: () => `<p><strong>Isso pode ser uma emergência.</strong> Ligue agora para o <strong>SAMU – 192</strong> ou para os <strong>Bombeiros – 193</strong>, ou vá ao pronto-socorro mais próximo.</p>
+      <p>O Vital Life não substitui atendimento médico.</p>`,
+  },
+  {
+    id: 'humano', chaves: ['atendente', 'humano', 'pessoa real', 'falar com alguem', 'contato', 'reclamacao', 'reclamar', 'ouvidoria', 'suporte humano'],
+    resposta: () => SUPORTE.contatoHumano
+      ? `<p>Você pode falar com nossa equipe por: <strong>${escapeHtml(SUPORTE.contatoHumano)}</strong>.</p><p>Enquanto isso, posso tentar ajudar por aqui — me conte o que aconteceu.</p>`
+      : `<p>No momento o atendimento é feito por mim, a assistente virtual do Vital Life. Me conte com detalhes o que está acontecendo que eu te ajudo passo a passo.</p>`,
+  },
+  {
+    id: 'esqueci', chaves: ['esqueci', 'esqueceu', 'recuperar senha', 'perdi a senha', 'perdi minha senha', 'redefinir', 'resetar', 'recuperar minha conta', 'recuperar conta'],
+    resposta: () => `<p>Para recuperar sua senha:</p><ol><li>Na tela de login, clique em <strong>"Esqueceu a senha?"</strong>.</li><li>Informe seu e-mail (e a <strong>Palavra Chave</strong>, se você cadastrou uma).</li><li>Defina e confirme a nova senha.</li></ol>`,
+    acoes: () => state.user ? [] : [{ label: 'Recuperar senha', view: 'esqueceuSenha' }],
+  },
+  {
+    id: 'trocar_senha', chaves: ['trocar senha', 'trocar a senha', 'mudar senha', 'mudar a senha', 'alterar senha', 'alterar a senha', 'nova senha', 'trocar minha senha', 'mudar minha senha'],
+    resposta: () => `<p>Para trocar a senha, vá em <strong>Configurações → Trocar Senha</strong>, digite a senha atual, a nova senha e confirme.</p><p>Se não lembra a senha atual, saia da conta e use <strong>"Esqueceu a senha?"</strong> na tela de login.</p>`,
+    acoes: () => state.user ? [{ label: 'Abrir Configurações', view: 'configuracoes' }] : [],
+  },
+  {
+    id: 'palavra_chave', chaves: ['palavra chave', 'palavra-chave', 'palavrachave'],
+    resposta: () => `<p>A <strong>Palavra Chave</strong> é uma palavra secreta usada para recuperar a senha. Ela é opcional.</p><p>Você pode criar ou mudar a sua em <strong>Configurações → Palavra Chave</strong>.${state.user ? ` Status atual: <strong>${state.user.temPalavraChave ? 'configurada' : 'não configurada'}</strong>.` : ''}</p>`,
+    acoes: () => state.user ? [{ label: 'Abrir Configurações', view: 'configuracoes' }] : [],
+  },
+  {
+    id: '2fa', chaves: ['duas etapas', '2fa', 'dois fatores', 'dois passos', 'autenticador', 'authenticator', 'authy', 'codigo de 6', 'codigo do celular', 'verificacao em duas', 'autenticacao'],
+    resposta: () => {
+      const st = state.user ? `<p>Na sua conta ela está <strong>${state.user.twoFAAtivo ? 'ativada ✓' : 'desativada'}</strong>.</p>` : '';
+      return `<p>A <strong>verificação em duas etapas é opcional</strong>. Com ela, além da senha, você digita um código de 6 dígitos gerado no celular.</p>
+        <p>Para ativar:</p><ol><li>Vá em <strong>Configurações → Verificação em Duas Etapas</strong> e clique em <strong>Ativar</strong>.</li><li>Instale o Google Authenticator, Microsoft Authenticator ou Authy.</li><li>Digite no aplicativo a chave mostrada na tela.</li><li>Confirme com o código de 6 dígitos.</li></ol>${st}
+        <p>Se o código não funcionar, confira se a data e a hora do celular estão no automático.</p>`;
+    },
+    acoes: () => state.user ? [{ label: 'Abrir Configurações', view: 'configuracoes' }] : [],
+  },
+  {
+    id: 'bloqueio', chaves: ['bloqueada', 'bloqueado', 'bloqueio', 'tentativas', 'travou a conta', 'conta travada'],
+    resposta: () => `<p>Por segurança, depois de <strong>5 tentativas erradas</strong> o acesso fica bloqueado por <strong>5 minutos</strong>. É só aguardar e tentar de novo.</p><p>Confira se o e-mail (ou telefone) e a senha estão iguais aos do cadastro. Se esqueceu a senha, use <strong>"Esqueceu a senha?"</strong>.</p>`,
+  },
+  {
+    id: 'captcha', chaves: ['robo', 'captcha', 'nao sou um robo', 'caracteres', 'imagem nao aparece', 'letras da imagem'],
+    resposta: () => `<p>A verificação <strong>"Não sou um robô"</strong> protege sua conta contra ataques automáticos.</p><ol><li>Marque a caixa "Não sou um robô".</li><li>Digite as letras e números da imagem (sem diferença entre maiúscula e minúscula).</li></ol><p>Não conseguiu ler? Clique no botão de <strong>atualizar</strong> para outra imagem ou em <strong>"Responder uma conta simples"</strong>.</p>`,
+  },
+  {
+    id: 'login', chaves: ['login', 'entrar', 'logar', 'acessar', 'nao consigo entrar', 'nao consigo acessar', 'acesso a conta', 'fazer login'],
+    resposta: () => `<p>Para entrar, informe seu <strong>e-mail ou número de telefone</strong> e a <strong>senha</strong>, e faça a verificação <strong>"Não sou um robô"</strong>.</p><p>Contas antigas, criadas antes do telefone ser pedido no cadastro, entram com o e-mail.</p><p>Se você ativou a verificação em duas etapas, depois será pedido o código do aplicativo autenticador.</p>`,
+    acoes: () => state.user ? [] : [{ label: 'Ir para o login', view: 'login' }, { label: 'Esqueci a senha', view: 'esqueceuSenha' }],
+  },
+  {
+    id: 'cadastro', chaves: ['cadastro', 'cadastrar', 'criar conta', 'criar uma conta', 'registrar', 'inscrever', 'nova conta', 'me cadastrar'],
+    resposta: () => `<p>Para criar sua conta, clique em <strong>Cadastrar</strong> e informe nome, sobrenome, e-mail, telefone, senha, data de nascimento e sexo. A Palavra Chave é opcional.</p><p>Depois você pode completar o perfil de saúde (peso, altura e se é fumante) e, se quiser, ativar a verificação em duas etapas em Configurações.</p>`,
+    acoes: () => state.user ? [] : [{ label: 'Criar conta', view: 'cadastro' }],
+  },
+  {
+    id: 'imc', chaves: ['imc', 'indice de massa', 'massa corporal', 'meu peso', 'altura', 'obesidade', 'sobrepeso', 'abaixo do peso'],
+    resposta: () => {
+      const p = state.user ? mockGetPerfil(state.user.id) : null;
+      const meu = p && p.peso && p.altura ? (() => { const v = calcIMC(p.peso, p.altura); return `<p>Seu IMC atual é <strong>${v.toFixed(1)}</strong> (${categoriaIMC(v).label}).</p>`; })() : '';
+      return `${meu}<p>O IMC é o peso (kg) dividido pela altura (m) ao quadrado. Faixas: abaixo de 18,5 abaixo do peso; 18,5–24,9 normal; 25–29,9 sobrepeso; 30 ou mais obesidade.</p><p>Para atualizar, use a <strong>Calculadora de IMC</strong> no Dashboard. O IMC é só uma referência — consulte um profissional de saúde.</p>`;
+    },
+    acoes: () => state.user ? [{ label: 'Abrir Dashboard', view: 'dashboard' }] : [],
+  },
+  {
+    id: 'agua', chaves: ['agua', 'hidratacao', 'litros', 'beber agua', 'quanta agua'],
+    resposta: () => `<p>No <strong>Dashboard</strong>, no card "Água Ingerida", digite quantos litros bebeu e clique em <strong>Salvar</strong>, ou use os botões +0,25L, +0,5L e +1L. A meta diária do app é de 2 litros.</p>`,
+    acoes: () => state.user ? [{ label: 'Abrir Dashboard', view: 'dashboard' }] : [],
+  },
+  {
+    id: 'sono', chaves: ['sono', 'horas de sono', 'dormi', 'registrar sono', 'quantas horas dormir'],
+    resposta: () => `<p>No <strong>Dashboard</strong>, no card "Horas de Sono", digite as horas dormidas e clique em <strong>Salvar</strong>, ou use os atalhos (5h a 9h). A meta do app é de 8 horas.</p>`,
+    acoes: () => state.user ? [{ label: 'Abrir Dashboard', view: 'dashboard' }] : [],
+  },
+  {
+    id: 'humor', chaves: ['humor', 'como estou me sentindo', 'registrar humor', 'emocional'],
+    resposta: () => `<p>No <strong>Dashboard</strong>, em "Como você está se sentindo hoje?", escolha Feliz, Cansado, Ansioso ou Estressado. Registrar todo dia ajuda a acompanhar seu bem-estar.</p>`,
+    acoes: () => state.user ? [{ label: 'Abrir Dashboard', view: 'dashboard' }] : [],
+  },
+  {
+    id: 'lembretes', chaves: ['lembrete', 'lembretes', 'exame', 'exames', 'preventivo', 'mamografia', 'papanicolau', 'psa', 'prostata', 'check-up', 'checkup', 'proximo exame'],
+    resposta: () => {
+      let prox = '';
+      if (state.user) {
+        const pend = mockGetLembretes(state.user.id).filter(l => l.status === 'pendente');
+        prox = pend.length ? `<p>Seu próximo exame pendente: <strong>${escapeHtml(pend[0].nomeExame)}</strong> em ${fmtDate(pend[0].dataSugerida)}.</p>` : `<p>Você não tem exames pendentes no momento.</p>`;
+      }
+      return `${prox}<p>Em <strong>Lembretes</strong> você pode adicionar exames manualmente ou clicar em <strong>"Gerar Lembretes Automáticos"</strong>, que sugere exames pela sua idade e sexo. Depois marque como <em>Concluído</em> ou <em>Ignorar</em>.</p>`;
+    },
+    acoes: () => state.user ? [{ label: 'Abrir Lembretes', view: 'lembretes' }] : [],
+  },
+  {
+    id: 'triagem', chaves: ['triagem', 'sintoma', 'sintomas', 'especialista', 'qual medico', 'que medico', 'questionario', 'estou sentindo'],
+    resposta: () => `<p>Na <strong>Triagem</strong>, marque os sintomas que você tem sentido e clique em <strong>"Analisar Sintomas"</strong>. O app analisa todos os sintomas juntos, indica os médicos certos, o nível de alerta (leve, moderado ou urgente), cuidados para cada sintoma e remédios sem receita que podem aliviar.</p><p>Não indicamos remédios controlados, porque somos um site e não um médico.</p><p>É apenas uma orientação e não substitui consulta médica. Em emergência, ligue 192.</p>`,
+    acoes: () => state.user ? [{ label: 'Abrir Triagem', view: 'triagem' }] : [],
+  },
+  {
+    id: 'exercicios', chaves: ['exercicio', 'exercicios', 'treino', 'atividade fisica', 'caminhada', 'alongamento', 'academia', 'treinar'],
+    resposta: () => `<p>Em <strong>Exercícios</strong> você encontra atividades nos níveis Leve, Moderado e Intenso, com passo a passo. O app recomenda um nível com base na sua idade.</p>`,
+    acoes: () => [{ label: 'Abrir Exercícios', view: 'exercicios' }],
+  },
+  {
+    id: 'vlibras', chaves: ['libras', 'vlibras', 'surdo', 'surda', 'lingua de sinais', 'acessibilidade', 'deficiencia auditiva'],
+    resposta: () => `<p>O <strong>VLibras</strong> traduz o conteúdo do site para Libras. Clique no botão do VLibras, no lado direito da tela, e depois clique no texto que deseja traduzir.</p>`,
+  },
+  {
+    id: 'som', chaves: ['som', 'audio', 'video sem som', 'alto-falante', 'alto falante', 'volume', 'nao sai som'],
+    resposta: () => `<p>Se o som não sai:</p><ol><li>Confira se o monitor tem alto-falante e se o volume dele está ligado.</li><li>Com cabo HDMI o áudio vai junto; com VGA/DVI é preciso um cabo P2 separado.</li><li>No Windows: clique com o botão direito no ícone de som → "Configurações de som" → escolha a saída correta. No Mac: Preferências do Sistema → Som → Saída.</li><li>Teste com fones de ouvido.</li></ol>`,
+  },
+  {
+    id: 'dados', chaves: ['alterar dados', 'mudar dados', 'atualizar perfil', 'editar perfil', 'meus dados', 'fumante', 'alterar perfil', 'mudar meu peso'],
+    resposta: () => `<p>Peso, altura e se é fumante são alterados no <strong>Dashboard</strong>, na seção "Calculadora de IMC" — clique em <strong>Salvar</strong>. Senha e Palavra Chave ficam em <strong>Configurações</strong>.</p>`,
+    acoes: () => state.user ? [{ label: 'Abrir Dashboard', view: 'dashboard' }, { label: 'Configurações', view: 'configuracoes' }] : [],
+  },
+  {
+    id: 'seguranca', chaves: ['seguranca', 'privacidade', 'seguro', 'protegido', 'hacker', 'invadir', 'invadiram', 'lgpd', 'dados seguros', 'meus dados estao'],
+    resposta: () => `<p>Sua conta é protegida por:</p><ul><li>Senha guardada de forma criptografada (ninguém consegue ler).</li><li>Verificação "Não sou um robô" no login.</li><li>Bloqueio temporário após 5 tentativas erradas.</li><li>Filtro contra conteúdos maliciosos e excesso de acessos.</li><li>Verificação em duas etapas opcional, em Configurações.</li></ul><p>Se acha que alguém acessou sua conta, troque a senha e ative a verificação em duas etapas.</p>`,
+    acoes: () => state.user ? [{ label: 'Abrir Configurações', view: 'configuracoes' }] : [],
+  },
+  {
+    id: 'sair', chaves: ['sair', 'deslogar', 'logout', 'encerrar sessao', 'sair da conta'],
+    resposta: () => `<p>Para sair, clique em <strong>Sair</strong> no menu do topo (no celular, abra o menu ☰ primeiro).</p>`,
+  },
+  {
+    id: 'sobre', chaves: ['vital life', 'para que serve', 'o que voce faz', 'o que o app faz', 'funcionalidades', 'ajuda', 'menu', 'como funciona o app', 'o que posso fazer'],
+    resposta: () => `<p>O Vital Life ajuda você a cuidar da saúde:</p><ul><li><strong>Dashboard:</strong> IMC, água, sono e humor.</li><li><strong>Triagem:</strong> indica o especialista pelos sintomas.</li><li><strong>Exercícios:</strong> atividades por nível.</li><li><strong>Lembretes:</strong> exames preventivos.</li><li><strong>Configurações:</strong> senha, Palavra Chave e verificação em duas etapas.</li></ul><p>Sobre o que você quer saber mais?</p>`,
+  },
+  {
+    id: 'agradecimento', peso: 0.6, chaves: ['obrigado', 'obrigada', 'valeu', 'agradeco', 'brigado', 'show', 'resolveu', 'deu certo'],
+    resposta: () => `<p>Por nada${state.user ? ', ' + escapeHtml(state.user.nome) : ''}! 😊 Se precisar de mais alguma coisa, é só chamar.</p>`,
+  },
+  {
+    id: 'saudacao', peso: 0.5, chaves: ['oi', 'ola', 'bom dia', 'boa tarde', 'boa noite', 'e ai', 'hey', 'opa', 'tudo bem'],
+    resposta: () => `<p>Olá${state.user ? ', ' + escapeHtml(state.user.nome) : ''}! Como posso te ajudar hoje?</p>`,
+    acoes: () => SUGESTOES_INICIAIS(),
+  },
+];
+
+const SUGESTOES_INICIAIS = () => [
+  { label: 'Ativar verificação em duas etapas', perguntar: 'Como ativo a verificação em duas etapas?' },
+  { label: 'Esqueci minha senha', perguntar: 'Esqueci minha senha' },
+  { label: 'Como funciona a triagem?', perguntar: 'Como funciona a triagem?' },
+  { label: 'Não consigo entrar', perguntar: 'Não consigo entrar na minha conta' },
+];
+
+let chatFalhasSeguidas = 0;
+
+function entenderPergunta(texto) {
+  const t = ' ' + normalizar(texto).replace(/[^a-z0-9\s-]/g, ' ').replace(/\s+/g, ' ').trim() + ' ';
+  let melhor = null, melhorPontos = 0;
+  for (const item of BASE_SUPORTE) {
+    let pontos = 0;
+    for (const chave of item.chaves) {
+      if (t.includes(' ' + chave + ' ')) pontos += chave.split(' ').length; // frases valem mais que palavras soltas
+    }
+    if (!pontos) continue;
+    pontos *= (item.peso || 1);
+    if (item.prioridade) pontos += item.prioridade;
+    if (pontos > melhorPontos) { melhor = item; melhorPontos = pontos; }
+  }
+  return melhor;
+}
+
+function respostaLocal(texto) {
+  const item = entenderPergunta(texto);
+  if (item) {
+    chatFalhasSeguidas = 0;
+    return { html: item.resposta(), acoes: item.acoes ? item.acoes() : [] };
+  }
+  chatFalhasSeguidas++;
+  return {
+    html: chatFalhasSeguidas >= 2
+      ? `<p>Desculpe, ainda não consegui entender. Tente perguntar com outras palavras, por exemplo: "como troco minha senha?" ou "como gero lembretes de exames?".</p>${SUPORTE.contatoHumano ? `<p>Se preferir, fale com nossa equipe: <strong>${escapeHtml(SUPORTE.contatoHumano)}</strong>.</p>` : ''}`
+      : `<p>Não entendi bem sua dúvida. Posso ajudar com login, cadastro, senha, verificação em duas etapas, IMC, água, sono, triagem, exercícios e lembretes de exames. Escolha um assunto ou escreva de outro jeito:</p>`,
+    acoes: SUGESTOES_INICIAIS(),
+  };
+}
+
+async function respostaRemota(texto) {
+  const ctrl = new AbortController();
+  const t = setTimeout(() => ctrl.abort(), 15000);
+  try {
+    const r = await fetch(SUPORTE.endpoint, {
+      method: 'POST', signal: ctrl.signal,
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        mensagem: texto,
+        historico: state.chatMsgs.slice(-10).map(m => ({ de: m.de, texto: m.texto || String(m.html || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim() })),
+        usuario: state.user ? { nome: state.user.nome, twoFAAtivo: state.user.twoFAAtivo } : null,
+      }),
+    });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const dados = await r.json();
+    if (!dados || typeof dados.resposta !== 'string' || !dados.resposta.trim()) throw new Error('resposta vazia');
+    // A resposta da IA externa é tratada como texto (nunca como HTML) por segurança
+    return { html: escapeHtml(dados.resposta).replace(/\n/g, '<br>'), acoes: [] };
+  } finally {
+    clearTimeout(t);
+  }
+}
+
+function chaveChat() { return state.user ? 'chat_' + state.user.id : null; }
+
+function carregarChat() {
+  const k = chaveChat();
+  const salvo = k ? DB.get(k) : null;
+  chatFalhasSeguidas = 0;
+  state.chatMsgs = Array.isArray(salvo) && salvo.length ? salvo : [{
+    de: 'bot',
+    html: `<p>Olá${state.user ? ', ' + escapeHtml(state.user.nome) : ''}! 👋 Eu sou a <strong>${SUPORTE.nome}</strong>, assistente virtual do Vital Life.</p><p>Como posso te ajudar?</p>`,
+    acoes: SUGESTOES_INICIAIS(),
+  }];
+  if (state.chatAberto) atualizarMensagensChat();
+}
+
+function salvarChat() {
+  const k = chaveChat();
+  if (k) DB.set(k, state.chatMsgs.slice(-100));
+}
+
+function renderChat() {
+  const root = document.getElementById('chat-root');
+  const fab = `<button class="chat-fab" onclick="toggleChat()" aria-label="${state.chatAberto ? 'Fechar suporte' : 'Abrir suporte'}" title="Suporte">${state.chatAberto ? icons.close : icons.chat}</button>`;
+  if (!state.chatAberto) { root.innerHTML = fab; return; }
+  root.innerHTML = `
+    <div class="chat-panel" role="dialog" aria-label="Suporte Vital Life">
+      <div class="chat-head">
+        <div>
+          <div class="chat-head-title">${SUPORTE.nome} · Suporte Vital Life</div>
+          <div class="chat-head-sub"><span class="chat-dot"></span> Assistente virtual · online</div>
+        </div>
+        <button class="chat-close" onclick="toggleChat()" aria-label="Fechar">${icons.close}</button>
+      </div>
+      <div class="chat-body" id="chat-body" aria-live="polite"></div>
+      <div class="chat-foot">
+        <input type="text" id="chat-input" placeholder="Digite sua dúvida..." maxlength="500" autocomplete="off" onkeydown="if(event.key==='Enter'){event.preventDefault();enviarChat();}"/>
+        <button class="btn btn-default btn-icon" onclick="enviarChat()" aria-label="Enviar">${icons.send}</button>
+      </div>
+      <div class="chat-note">Assistente virtual — não substitui atendimento médico. Emergência: 192.</div>
+    </div>${fab}`;
+  atualizarMensagensChat();
+  setTimeout(() => document.getElementById('chat-input')?.focus(), 50);
+}
+
+function atualizarMensagensChat() {
+  const body = document.getElementById('chat-body');
+  if (!body) return;
+  body.innerHTML = state.chatMsgs.map((m, i) => {
+    if (m.de === 'user') return `<div class="chat-msg user">${escapeHtml(m.texto)}</div>`;
+    const chips = m.acoes && m.acoes.length && i === state.chatMsgs.length - 1
+      ? `<div class="chat-actions">${m.acoes.map((a, j) => `<button class="chat-chip" onclick="chatAcao(${i},${j})">${escapeHtml(a.label)}</button>`).join('')}</div>` : '';
+    return `<div class="chat-msg bot">${m.html}${chips}</div>`;
+  }).join('') + (state.chatDigitando ? `<div class="chat-msg bot"><span class="chat-typing"><span></span><span></span><span></span></span></div>` : '');
+  body.scrollTop = body.scrollHeight;
+}
+
+function toggleChat() {
+  state.chatAberto = !state.chatAberto;
+  if (state.chatAberto && !state.chatMsgs.length) carregarChat();
+  renderChat();
+}
+
+function chatAcao(i, j) {
+  const a = state.chatMsgs[i]?.acoes?.[j];
+  if (!a) return;
+  if (a.perguntar) { enviarChat(a.perguntar); return; }
+  if (a.view) {
+    setView(a.view);
+    if (window.innerWidth <= 640) { state.chatAberto = false; renderChat(); }
+  }
+}
+
+async function enviarChat(textoPronto) {
+  const input = document.getElementById('chat-input');
+  const texto = (textoPronto ?? (input ? input.value : '')).trim().slice(0, 500);
+  if (!texto || state.chatDigitando) return;
+  if (input) input.value = '';
+
+  state.chatMsgs.push({ de: 'user', texto });
+
+  let resposta;
+  if (!Firewall.permitir('chat', 6, 15000)) {
+    resposta = { html: '<p>Você enviou muitas mensagens em pouco tempo. Aguarde alguns segundos e tente novamente. 🙂</p>', acoes: [] };
+  } else if (!Firewall.inspecionar(texto)) {
+    resposta = { html: '<p>Sua mensagem contém conteúdo que não é permitido por segurança. Escreva sua dúvida com palavras simples, por favor.</p>', acoes: [] };
+  }
+
+  state.chatDigitando = true;
+  atualizarMensagensChat();
+
+  if (!resposta) {
+    const urgente = entenderPergunta(texto);
+    if (urgente && urgente.prioridade) {
+      resposta = respostaLocal(texto); // crise/emergência: responde na hora, sem depender de servidor
+    } else if (SUPORTE.endpoint) {
+      try { resposta = await respostaRemota(texto); }
+      catch (e) { console.warn('Suporte IA externo indisponível, usando assistente local.', e); resposta = respostaLocal(texto); }
+    } else {
+      await new Promise(r => setTimeout(r, 450 + Math.min(texto.length * 12, 700)));
+      resposta = respostaLocal(texto);
+    }
+  }
+
+  state.chatDigitando = false;
+  state.chatMsgs.push({ de: 'bot', html: resposta.html, acoes: resposta.acoes || [] });
+  salvarChat();
+  atualizarMensagensChat();
+}
+
+// ==================== INIT ====================
+
+cadStep = 1;
+carregarChat();
+renderChat();
+setView('login');
+</script>
+</body>
+</html>
