@@ -1,0 +1,20 @@
+# .NET (arquivos gerados ao compilar)
+bin/
+obj/
+*.user
+.vs/
+
+# Sistema operacional
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editores
+.vscode/
+.idea/
+
+# Dados e chaves locais
+*.mdf
+*.ldf
+.env
+keys/
