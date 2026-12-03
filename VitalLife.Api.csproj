@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>VitalLife.Api</RootNamespace>
+    <AssemblyName>VitalLife.Api</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Driver oficial da Microsoft para conectar o C# ao SQL Server -->
+    <PackageReference Include="Microsoft.Data.SqlClient" Version="5.2.2" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,3 @@
+11/11 verificações IMC aprovadas; 4 scripts inline com sintaxe válida.
+Service worker: sintaxe aprovada.
+C# e SQL Server: não executados.
